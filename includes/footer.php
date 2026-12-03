@@ -35,6 +35,7 @@
         <a href="<?= lurl('terms') ?>"><?= tr('תקנון ותנאי שימוש', 'Terms of use') ?></a>
         <a href="<?= lurl('privacy') ?>"><?= tr('מדיניות פרטיות', 'Privacy policy') ?></a>
         <a href="<?= lurl('accessibility') ?>"><?= tr('הצהרת נגישות', 'Accessibility') ?></a>
+        <?php if (!empty($analytics_on)): ?><a href="#" data-consent-open><?= tr('הגדרות עוגיות', 'Cookie settings') ?></a><?php endif; ?>
       </nav>
     </div>
   </div>
@@ -42,6 +43,7 @@
 
 <aside aria-label="<?= tr('יצירת קשר מהירה', 'Quick contact') ?>"><a class="wa-float" href="<?= e(wa_link($site)) ?>" target="_blank" rel="noopener" aria-label="<?= tr('דברו איתי בוואטסאפ', 'Chat on WhatsApp') ?>"><?= icon('whatsapp') ?></a></aside>
 
-<script src="<?= url('assets/js/main.js?v=123') ?>" defer></script>
+<script src="<?= url('assets/js/main.js?v=124') ?>" defer></script>
+<?php require __DIR__ . '/analytics.php'; ?>
 </body>
 </html>

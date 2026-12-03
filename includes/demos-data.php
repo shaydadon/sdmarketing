@@ -1,0 +1,76 @@
+<?php
+// The workflow videos on the "See it in action" page (demos.php), grouped.
+// Video and poster: assets/video/demos/<lang>/<id>.mp4 and assets/img/demos/<lang>/<id>.webp.
+// The copy matches what each video shows; "flow" is what happens behind the scenes.
+// 'wa' is the WhatsApp message the "I want this" link opens with.
+$demo_groups = $is_en ? [
+    ['id' => 'whatsapp', 'title' => 'WhatsApp bots', 'lead' => 'The first reply goes out in seconds, any time of day, and the details land where you work.', 'items' => [
+        ['id' => '01-kindergarten', 'eyebrow' => 'Kindergartens', 'title' => 'A parent writes at 10:30 p.m.', 'sub' => 'And gets a reply while the whole staff is asleep.',
+         'flow' => ['The parent’s details saved to a sheet', 'The tour added to the teacher’s calendar', 'A reminder goes out the day before', 'After the tour: a registration form'],
+         'wa' => 'Hi, I saw the kindergarten example on your site and I’d like something similar'],
+        ['id' => '02-personal-trainer', 'eyebrow' => 'Personal trainers', 'title' => 'An Instagram lead, mid-workout.', 'sub' => 'The bot asks the right questions and books a trial session.',
+         'flow' => ['Lead tagged: weight loss · Instagram', 'Trial session added to the calendar', 'Reminder and directions the day before', 'After the session: a package offer'],
+         'wa' => 'Hi, I saw the personal trainer example on your site and I’d like something similar'],
+        ['id' => '03-hair-salon', 'eyebrow' => 'Hair and beauty salons', 'title' => 'A booking cancelled two hours before.', 'sub' => 'Minutes later, the slot is taken.',
+         'flow' => ['The cancellation was picked up', 'A message went to the waiting list', 'The first to confirm got the slot', 'The calendar updated itself'],
+         'wa' => 'Hi, I saw the salon waiting-list example on your site and I’d like something similar'],
+        ['id' => '04-plumber', 'eyebrow' => 'Trades', 'title' => 'A missed call on a busy day.', 'sub' => 'An automatic WhatsApp reply collects the job details.',
+         'flow' => ['Every missed call gets a reply', 'Details and photo saved to a customer card', 'A reminder to call back by 1:00 p.m.', 'The plumber calls back prepared'],
+         'wa' => 'Hi, I saw the missed-call example on your site and I’d like something similar'],
+    ]],
+    ['id' => 'email', 'title' => 'Email automation', 'lead' => 'The follow-ups everyone means to send, sent on time.', 'items' => [
+        ['id' => '05-abandoned-cart', 'eyebrow' => 'Online stores', 'title' => 'She filled the cart. Then left.', 'sub' => 'Three automatic emails bring her back to checkout.',
+         'flow' => ['Cart abandoned? An email after an hour', 'No purchase? A discount code after a day', 'She bought? The sequence stops itself'],
+         'wa' => 'Hi, I saw the abandoned-cart example on your site and I’d like something similar'],
+        ['id' => '06-quote-followup', 'eyebrow' => 'Service providers', 'title' => 'You sent a quote. Then silence.', 'sub' => 'The follow-up email goes out on its own.',
+         'flow' => ['Quote sent and tracked', '3 days, no reply? A follow-up goes out', 'One click on “Let’s talk” books a call'],
+         'wa' => 'Hi, I saw the quote follow-up example on your site and I’d like something similar'],
+        ['id' => '07-welcome-sequence', 'eyebrow' => 'Studios and gyms', 'title' => 'She booked a trial class. Now what?', 'sub' => 'An email sequence that gets her to class.',
+         'flow' => ['The booking started the sequence', 'The day before: a reminder and what to bring', 'After class: an offer for the first month'],
+         'wa' => 'Hi, I saw the studio email example on your site and I’d like something similar'],
+        ['id' => '08-review-rebook', 'eyebrow' => 'Clinics and treatments', 'title' => 'She left happy. Then forgot you.', 'sub' => 'Until the right email reminded her.',
+         'flow' => ['After the treatment: thank-you and tips', '3 days later: a Google review request', '6 weeks later: a reminder to rebook'],
+         'wa' => 'Hi, I saw the clinic email example on your site and I’d like something similar'],
+    ]],
+    ['id' => 'content', 'title' => 'Content that posts itself', 'lead' => 'Built for this site: every new article becomes short videos for social media.', 'items' => [
+        ['id' => '09-social-automation', 'eyebrow' => 'This website', 'title' => 'A new article goes live. The reels post themselves.', 'sub' => '2 reels in Hebrew and English, on Facebook, Instagram and LinkedIn.',
+         'flow' => ['Spots the new article on the site', 'Writes 2 reel scripts from the article', 'Renders each reel in Hebrew and English', 'Posts to Facebook, Instagram and LinkedIn'],
+         'wa' => 'Hi, I saw the article-to-reels automation on your site and I’d like something similar',
+         'more' => ['projects#case-reels', 'How it’s built']],
+    ]],
+] : [
+    ['id' => 'whatsapp', 'title' => 'בוטים לוואטסאפ', 'lead' => 'המענה הראשון יוצא תוך שניות, בכל שעה, והפרטים נכנסים לכלים שאתם כבר עובדים איתם.', 'items' => [
+        ['id' => '01-kindergarten', 'eyebrow' => 'גני ילדים', 'title' => 'הורה כותב לגן ב&#8209;22:30.', 'sub' => 'ומקבל תשובה, בלי שאף אחד מהצוות ער.',
+         'flow' => ['פרטי ההורה נשמרו בטבלה', 'הסיור נכנס ליומן של הגננת', 'תזכורת יוצאת יום לפני', 'אחרי הסיור: טופס הרשמה אוטומטי'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של הגן ואשמח למשהו דומה'],
+        ['id' => '02-personal-trainer', 'eyebrow' => 'מאמני כושר', 'title' => 'ליד מאינסטגרם נכנס באמצע אימון.', 'sub' => 'הבוט שואל את השאלות הנכונות וקובע אימון ניסיון.',
+         'flow' => ['הליד תויג: ירידה במשקל · מאינסטגרם', 'אימון הניסיון נכנס ליומן', 'תזכורת ומיקום יום לפני', 'אחרי האימון: הצעת חבילה אוטומטית'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של מאמן הכושר ואשמח למשהו דומה'],
+        ['id' => '03-hair-salon', 'eyebrow' => 'מספרות וקוסמטיקה', 'title' => 'תור התבטל שעתיים לפני.', 'sub' => 'תוך דקות הוא כבר מלא.',
+         'flow' => ['הביטול זוהה אוטומטית', 'הודעה יצאה לרשימת ההמתנה', 'הראשונה שאישרה קיבלה את התור', 'היומן התעדכן לבד'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של רשימת ההמתנה במספרה ואשמח למשהו דומה'],
+        ['id' => '04-plumber', 'eyebrow' => 'בעלי מקצוע', 'title' => 'שיחה שלא נענתה ביום עמוס.', 'sub' => 'מענה אוטומטי בוואטסאפ אוסף את פרטי העבודה.',
+         'flow' => ['כל שיחה שלא נענתה מקבלת מענה', 'הפרטים והתמונה נשמרו בכרטיס לקוח', 'תזכורת לחזור ללקוח עד 13:00', 'בעל המקצוע חוזר ללקוח כשהוא כבר יודע מה העבודה'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של מענה לשיחה שלא נענתה ואשמח למשהו דומה'],
+    ]],
+    ['id' => 'email', 'title' => 'אוטומציות מייל', 'lead' => 'המיילים שכולם מתכוונים לשלוח, יוצאים בזמן.', 'items' => [
+        ['id' => '05-abandoned-cart', 'eyebrow' => 'חנויות אונליין', 'title' => 'הלקוחה שמה בעגלה. ונעלמה.', 'sub' => 'שלושה מיילים אוטומטיים מחזירים אותה לקופה.',
+         'flow' => ['העגלה ננטשה? מייל יוצא אחרי שעה', 'אין רכישה? אחרי יום מגיע קוד הנחה', 'היא קנתה? הרצף נעצר לבד'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של עגלה נטושה ואשמח למשהו דומה'],
+        ['id' => '06-quote-followup', 'eyebrow' => 'נותני שירות', 'title' => 'שלחתם הצעת מחיר. ושקט.', 'sub' => 'מייל המעקב יוצא לבד.',
+         'flow' => ['ההצעה נשלחה ונכנסה למעקב', '3 ימים בלי תשובה? מייל מעקב יוצא לבד', 'לחיצה על "בוא נדבר" קובעת שיחה ביומן'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של מעקב אחרי הצעת מחיר ואשמח למשהו דומה'],
+        ['id' => '07-welcome-sequence', 'eyebrow' => 'סטודיו וחדרי כושר', 'title' => 'נרשמה לשיעור ניסיון. מה עכשיו?', 'sub' => 'רצף מיילים שמביא אותה לשיעור.',
+         'flow' => ['ההרשמה הפעילה את הרצף', 'יום לפני: תזכורת ומה להביא', 'אחרי השיעור: הצעה לחודש הראשון'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של רצף המיילים לסטודיו ואשמח למשהו דומה'],
+        ['id' => '08-review-rebook', 'eyebrow' => 'קליניקות וטיפולים', 'title' => 'הלקוחה יצאה מרוצה. ואז שכחה מכם.', 'sub' => 'עד שהמייל הנכון הזכיר לה.',
+         'flow' => ['אחרי הטיפול: מייל תודה וטיפים', '3 ימים אחרי: בקשה לביקורת בגוגל', '6 שבועות אחרי: תזכורת לטיפול הבא'],
+         'wa' => 'היי, ראיתי באתר את הדוגמה של המיילים לקליניקה ואשמח למשהו דומה'],
+    ]],
+    ['id' => 'content', 'title' => 'תוכן שמתפרסם לבד', 'lead' => 'נבנה לאתר הזה: כל מאמר חדש הופך לסרטונים קצרים לרשתות החברתיות.', 'items' => [
+        ['id' => '09-social-automation', 'eyebrow' => 'האתר הזה', 'title' => 'מאמר חדש עולה לאתר. הרילס מתפרסמים לבד.', 'sub' => '2 רילס בעברית ובאנגלית, בפייסבוק, באינסטגרם ובלינקדאין.',
+         'flow' => ['מזהה את המאמר החדש באתר', 'כותבת 2 תסריטים מתוך המאמר', 'מרנדרת כל רילס בעברית ובאנגלית', 'מפרסמת בפייסבוק, באינסטגרם ובלינקדאין'],
+         'wa' => 'היי, ראיתי באתר את האוטומציה שהופכת מאמרים לרילס ואשמח למשהו דומה',
+         'more' => ['projects#case-reels', 'איך זה בנוי']],
+    ]],
+];

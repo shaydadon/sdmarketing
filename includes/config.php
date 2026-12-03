@@ -19,7 +19,13 @@ $site = [
     'city'             => '',
     'city_en'          => '',
     'legal_updated' => '24.11.2026',
+
+    // Analytics. Both stay off until filled in, and load only after the visitor accepts cookies
+    // (the notice and its footer link appear only once at least one is set).
+    'ga4_id'     => 'G-SZ0J7N5499',   // Google Analytics 4 Measurement ID, e.g. 'G-AB12CD34EF'
+    'clarity_id' => 'znbhmf8cak',   // Microsoft Clarity Project ID, e.g. 'abc12de3fg'
 ];
+$analytics_on = $GLOBALS['analytics_on'] = ($site['ga4_id'] !== '' || $site['clarity_id'] !== '');
 
 // Language: Hebrew (RTL) is the main site at the root; English (LTR) lives under /en/.
 // An /en/ page sets $lang = 'en' and loads the same template as its Hebrew twin; tr() picks the wording.
@@ -46,6 +52,7 @@ if ($is_en) {
 
 $nav = $is_en ? [
     'services' => ['href' => 'services', 'label' => 'Services'],
+    'demos'    => ['href' => 'demos',    'label' => 'In action'],
     'projects' => ['href' => 'projects', 'label' => 'Projects'],
     'articles' => ['href' => 'articles', 'label' => 'Articles'],
     'about'    => ['href' => 'about',    'label' => 'About'],
@@ -53,6 +60,7 @@ $nav = $is_en ? [
 ] : [
     // Order by importance; the logo links home, so there is no 'Home' item.
     'services' => ['href' => 'services', 'label' => 'שירותים'],
+    'demos'    => ['href' => 'demos',    'label' => 'ככה זה עובד'],
     'projects' => ['href' => 'projects', 'label' => 'פרויקטים'],
     'articles' => ['href' => 'articles', 'label' => 'מאמרים'],
     'about'    => ['href' => 'about',    'label' => 'אודות'],

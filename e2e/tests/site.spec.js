@@ -14,6 +14,7 @@ const PAGES = [
   { path: '/terms', name: 'terms' },
   { path: '/privacy', name: 'privacy' },
   { path: '/accessibility', name: 'accessibility' },
+  { path: '/demos', name: 'demos' },
   // English (LTR) versions under /en/
   { path: '/en/', name: 'en-home', en: true },
   { path: '/en/services', name: 'en-services', en: true },
@@ -25,6 +26,7 @@ const PAGES = [
   { path: '/en/terms', name: 'en-terms', en: true },
   { path: '/en/privacy', name: 'en-privacy', en: true },
   { path: '/en/accessibility', name: 'en-accessibility', en: true },
+  { path: '/en/demos', name: 'en-demos', en: true },
 ];
 const EN_PAGES = PAGES.filter((p) => p.en);
 const WA_NUMBER = '972526203423';
@@ -238,9 +240,9 @@ test.describe('articles', () => {
     await page.goto('/');
     if (isMobile) await page.locator('[data-nav-toggle]').click();
     const links = page.locator(isMobile ? '.mobile-nav > ul > li:not(.mn-lang) > a' : '[data-nav] a');
-    await expect(links).toHaveText([/שירותים/, /פרויקטים/, /מאמרים/, /אודות/, /צור קשר/]);
+    await expect(links).toHaveText([/שירותים/, /ככה זה עובד/, /פרויקטים/, /מאמרים/, /אודות/, /צור קשר/]);
     await expect(page.locator('.mobile-nav .mn-sub')).toHaveCount(0);
-    await links.nth(2).click();
+    await links.nth(3).click();
     await expect(page).toHaveURL(/\/articles$/);
     await expect(page.locator('header a.logo')).toHaveAttribute('href', '/');
   });
@@ -350,8 +352,9 @@ test.describe('projects', () => {
     for (const [path, svc] of [['/projects', '/services#websites'], ['/en/projects', '/en/services#websites']]) {
       await page.goto(path);
       await expect(page.locator('[data-filters]')).toHaveCount(0);
-      await expect(page.locator('.case')).toHaveCount(3);
-      await expect(page.locator('.case .cs')).toHaveCount(3);
+      await expect(page.locator('.case')).toHaveCount(4);
+      await expect(page.locator('.case .cs')).toHaveCount(4);
+      await expect(page.locator('#case-reels .cs li')).toHaveCount(4);   // the article-to-reels automation
       await expect(page.locator('#case-fisha .cs li')).toHaveCount(4);   // includes the Fisha Studio back office
       for (const id of ['#case-excerly', '#case-bot']) await expect(page.locator(`${id} .cs li`)).toHaveCount(3);
       // fisha: no link until its new design is live; one tag per project (no ownership labels)
@@ -486,11 +489,11 @@ test.describe('english version', () => {
     await expect(page.locator('h1')).toContainText('WhatsApp Chatbot for Business');
   });
 
-  test('the English menu has Services, Projects, Articles, About, Contact, and every link stays in English', async ({ page, isMobile }) => {
+  test('the English menu has Services, In action, Projects, Articles, About, Contact, and every link stays in English', async ({ page, isMobile }) => {
     await page.goto('/en/');
     if (isMobile) await page.locator('[data-nav-toggle]').click();
     const links = page.locator(isMobile ? '.mobile-nav > ul > li:not(.mn-lang) > a' : '[data-nav] a');
-    await expect(links).toHaveText([/Services/, /Projects/, /Articles/, /About/, /Contact/]);
+    await expect(links).toHaveText([/Services/, /In action/, /Projects/, /Articles/, /About/, /Contact/]);
     await expect(page.locator('header a.logo')).toHaveAttribute('href', '/en/');
     for (const p of EN_PAGES) {
       await page.goto(p.path);

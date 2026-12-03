@@ -1,0 +1,187 @@
+name: Social reels
+
+# A new article goes live -> 2 reels per article in each configured language -> posted to
+# Facebook, Instagram and LinkedIn.
+#
+# Runs automatically after a successful live deploy (main) that added article files under
+# content/articles/ or content/articles/en/. Can also be run by hand (Actions > Social reels >
+# Run workflow): give slugs to render, and tick "publish" to post them; unticked it only renders
+# previews (downloadable from the run's artifacts).
+#
+# Settings: content/social/config.json (languages, reels per article, which languages each network gets,
+# hashtags). Skip one article with "social: off" in its front matter.
+#
+# Secrets (Settings > Secrets and variables > Actions > Secrets):
+#   META_PAGE_TOKEN   long-lived Facebook Page token, also used for Instagram
+#   LINKEDIN_TOKEN    LinkedIn token with w_organization_social (expires after 60 days)
+# Variables (same page > Variables):
+#   META_PAGE_ID=989126774282364  IG_USER_ID=17841445411361267  LINKEDIN_ORG_ID=111392067
+#   optional: META_API_VERSION (v23.0), LINKEDIN_VERSION (YYYYMM)
+# A network without its secret is skipped with a warning.
+#
+# Approval before posting (optional): Settings > Environments > "social" > Required reviewers.
+# The publish job then waits until you approve it, after you have watched the previews.
+
+on:
+  workflow_run:
+    workflows: ['Deploy to Hostinger']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: 'Article slugs, comma-separated (e.g. stop-losing-leads,whatsapp-chatbot)'
+        required: true
+      languages:
+        description: 'Languages (comma-separated). Empty = content/social/config.json'
+        required: false
+        default: ''
+      publish:
+        description: 'Publish to the networks (unticked = render previews only)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: social-reels
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render reels
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      count: ${{ steps.find.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+          fetch-depth: 2
+
+      - name: Find articles
+        id: find
+        env:
+          SLUGS: ${{ inputs.slugs }}
+          LANGS: ${{ inputs.languages }}
+        run: |
+          if [ -z "$LANGS" ]; then LANGS=$(python3 -c "import json;print(','.join(json.load(open('content/social/config.json'))['languages']))"); fi
+          : > articles.txt
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
+            # Articles added by the release that was just deployed (merge or squash commit on main)
+            git diff --name-only --diff-filter=A HEAD^1 HEAD -- 'content/articles/*.md' 'content/articles/en/*.md' > added.txt || true
+            while read -r f; do
+              b=$(basename "$f"); d=$(dirname "$f")
+              case "$b" in 00-*|[!0-9]*) continue;; esac
+              lang=he; [ "$d" = "content/articles/en" ] && lang=en
+              case ",$LANGS," in *",$lang,"*) echo "$f" >> articles.txt;; esac
+            done < added.txt
+          else
+            for slug in ${SLUGS//,/ }; do
+              for lang in ${LANGS//,/ }; do
+                d=content/articles; [ "$lang" = "en" ] && d=content/articles/en
+                f=$(grep -l "^slug: $slug\$" $d/[0-9][0-9]-*.md 2>/dev/null | head -1 || true)
+                if [ -n "$f" ]; then echo "$f" >> articles.txt; else echo "::warning::No $lang article with slug $slug"; fi
+              done
+            done
+          fi
+          echo "count=$(grep -c . articles.txt || true)" >> "$GITHUB_OUTPUT"
+          { echo "### Articles"; sed 's/^/- /' articles.txt; } >> "$GITHUB_STEP_SUMMARY"
+          cat articles.txt
+
+      - name: Write reel scripts
+        if: steps.find.outputs.count != '0'
+        run: python3 content/social/build-reels.py reels $(cat articles.txt)
+
+      - uses: actions/setup-node@v4
+        if: steps.find.outputs.count != '0'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install renderer
+        if: steps.find.outputs.count != '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-color-emoji
+          cd e2e && npm ci && npx playwright install --with-deps chromium
+
+      - name: Render
+        if: steps.find.outputs.count != '0'
+        env:
+          NODE_PATH: ${{ github.workspace }}/e2e/node_modules
+        run: |
+          ls reels/*.json >/dev/null 2>&1 || { echo "No reels to render (articles marked social: off?)"; exit 0; }
+          node content/social/render-reel.js reels reels/*.json
+
+      - uses: actions/upload-artifact@v4
+        if: steps.find.outputs.count != '0'
+        with:
+          name: reels
+          path: reels/
+          retention-days: 14
+
+  publish:
+    name: Publish
+    needs: render
+    if: needs.render.outputs.count != '0' && (github.event_name == 'workflow_run' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: social
+    env:
+      WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+      HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+      HOSTINGER_USER: ${{ vars.HOSTINGER_USER || 'u654862842' }}
+      META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+      META_PAGE_ID: ${{ vars.META_PAGE_ID || '989126774282364' }}
+      IG_USER_ID: ${{ vars.IG_USER_ID || '17841445411361267' }}
+      LINKEDIN_ORG_ID: ${{ vars.LINKEDIN_ORG_ID || '111392067' }}
+      META_API_VERSION: ${{ vars.META_API_VERSION }}
+      LINKEDIN_VERSION: ${{ vars.LINKEDIN_VERSION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            content/social
+            .github/scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: reels
+          path: reels
+      # Windsor posts videos from a public link, so the reels go up to the site first
+      # (only after the optional approval step of the "social" environment).
+      - name: Put reels online
+        if: env.WINDSOR_API_KEY != ''
+        run: |
+          ls reels/*.mp4 >/dev/null 2>&1 || exit 0
+          [ -n "$HOSTINGER_API_TOKEN" ] || { echo "::error::WINDSOR_API_KEY is set but HOSTINGER_API_TOKEN is not: the reels need a public link"; exit 1; }
+          if [ "$GITHUB_REF_NAME" = "main" ]; then DOMAIN=sdmarketing.co.il; else DOMAIN=dev.sdmarketing.co.il; fi
+          D="media/social/${GITHUB_RUN_ID}"
+          mkdir -p "stage/$D" && cp reels/*.mp4 "stage/$D/"
+          (cd stage && bash ../.github/scripts/hostinger-upload.sh "$DOMAIN" $D/*.mp4)
+          BASE="https://$DOMAIN/$D"
+          for f in reels/*.mp4; do
+            u="$BASE/$(basename "$f")"
+            for i in 1 2 3 4 5 6; do
+              c=$(curl -s -o /dev/null -w '%{http_code}' -r 0-0 "$u"); [ "$c" = 206 ] || [ "$c" = 200 ] && break; sleep 10
+            done
+            echo "$c $u"; [ "$c" = 206 ] || [ "$c" = 200 ] || { echo "::error::$u is not reachable ($c)"; exit 1; }
+          done
+          echo "MEDIA_BASE=$BASE" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Post
+        run: |
+          ls reels/*.mp4 >/dev/null 2>&1 || { echo "Nothing to post"; exit 0; }
+          node content/social/publish.js reels
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: publish-results
+          path: reels/results.json
+          if-no-files-found: ignore

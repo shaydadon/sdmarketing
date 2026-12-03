@@ -45,6 +45,6 @@ $project_cats = [
     'automations' => 'Automation',
 ];
 
-$extra_cases = ['automations' => 1];
+$extra_cases = ['automations' => 2];
 
 $projects_soon = 'Coming soon: landing pages and business websites';

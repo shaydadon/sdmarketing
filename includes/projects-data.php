@@ -51,6 +51,6 @@ $project_cats = [
 ];
 
 // Cases shown on the projects page that are not in $projects (the Boardog WhatsApp chatbot, includes/wa-demo.php).
-$extra_cases = ['automations' => 1];
+$extra_cases = ['automations' => 2];
 
 $projects_soon = 'בקרוב: דפי נחיתה ואתרי תדמית';
