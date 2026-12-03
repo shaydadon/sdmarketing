@@ -12,6 +12,9 @@ new article merged to main
                             reel 1: title + the article's main points (its ## headings)
                             reel 2: up to 3 questions and answers from its FAQ
        3. render-reel.js   renders each script to a 1080x1920 MP4 (brand design, Hebrew RTL / English LTR)
+                            motion.js     animation engine (line reveals, checks, scene transitions, progress bar)
+                            audio.js      music bed (audio_bed.py, generated, no licensed tracks) + whoosh/tick/pop,
+                                          cut to the beat and mastered to -14 LUFS for Reels/LinkedIn
        4. previews uploaded as the run's "reels" artifact
        5. publish.js       posts each reel with its caption and the article link
                             (optional approval step before this one, see below)
@@ -42,6 +45,7 @@ Locally (previews only):
 ```
 python3 content/social/build-reels.py /tmp/reels content/articles/en/02-stop-losing-leads.md
 NODE_PATH=e2e/node_modules node content/social/render-reel.js /tmp/reels /tmp/reels/*.json
+PREVIEW=0.5,6,12 node content/social/render-reel.js /tmp/reels /tmp/reels/en-*-1.json   # stills only, fast
 DRY_RUN=1 node content/social/publish.js /tmp/reels
 ```
 

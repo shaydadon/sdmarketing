@@ -55,7 +55,8 @@ def parse(path):
     t = TXT[lang]
     lines = body.splitlines()
     title = next((l[2:].strip() for l in lines if l.startswith('# ')), meta.get('title', ''))
-    heads = [plain(l[3:]) for l in lines if l.startswith('## ') and plain(l[3:]) not in t['skip']]
+    heads = [re.sub(r'^(Step|צעד)\s*\d+\s*[:.]\s*', '', plain(l[3:])) for l in lines
+             if l.startswith('## ') and plain(l[3:]) not in t['skip']]
     faq = []
     if f'## {t["faq"]}' in lines:
         k = lines.index(f'## {t["faq"]}')
@@ -80,6 +81,15 @@ def first_sentences(text, limit=150):
     return out
 
 
+def short_sub(text, lang, title=''):
+    # A hook has ~3 s: keep the sub only when it is short enough to read (14 words EN / 12 HE)
+    # and says something the title does not
+    s = first_sentences(text, 110)
+    if s.rstrip('?.! ').lower() in title.lower():
+        return ''
+    return esc(s) if len(s.split()) <= (14 if lang == 'en' else 12) else ''
+
+
 def hook_title(title):
     # "Main: second part" -> main line plus a highlighted second line
     if ':' in title:
@@ -95,18 +105,18 @@ def reels_for(path):
     t = TXT[lang]
     slug = meta['slug']
     url = f"{SITE}/{'en/' if lang == 'en' else ''}articles/{slug}"
-    short_url = url.replace('https://', '')
     cover = os.path.join(ROOT, 'assets', 'img', 'articles', *(['en'] if lang == 'en' else []), slug + '.webp')
     topic = TOPICS[lang].get(meta.get('topic', ''), '')
     tags = CFG.get('hashtags', {}).get(lang, '')
-    cta = {'eyebrow': t['cta_eyebrow'], 'title': t['cta_title'], 'url': short_url,
+    # The pill shows the short domain; the full article link goes in the post caption.
+    cta = {'eyebrow': t['cta_eyebrow'], 'title': t['cta_title'], 'url': SITE.replace('https://', ''),
            'cover': cover if os.path.exists(cover) else None}
     base = {'lang': lang, 'slug': slug, 'url': url, 'title': title}
 
     # Reel 1: the article's main points (its ## headings)
     points = heads[:4]
     r1 = dict(base, n=1, scenes=[
-        {'type': 'hook', 'eyebrow': topic, 'title': hook_title(title), 'sub': esc(first_sentences(meta.get('meta_description', '')))},
+        {'type': 'hook', 'eyebrow': topic, 'title': hook_title(title), 'sub': short_sub(meta.get('meta_description', ''), lang, title)},
         {'type': 'list', 'eyebrow': t['inside'], 'title': esc(t['points_title']), 'items': [esc(p) for p in points]},
         dict(cta, type='cta'),
     ])
@@ -118,7 +128,7 @@ def reels_for(path):
         kw = meta.get('primary_keyword', title)
         r2_scenes = [{'type': 'hook', 'eyebrow': t['qs_eyebrow'],
                       'title': t['qs_hook'].format(n=len(qs), kw=esc(kw)), 'sub': esc(t['qs_sub'])}]
-        r2_scenes += [{'type': 'qa', 'q': esc(x['q']), 'a': esc(first_sentences(x['a'], 190)), 'i': i + 1, 'of': len(qs)}
+        r2_scenes += [{'type': 'qa', 'q': esc(x['q']), 'a': esc(first_sentences(x['a'], 140)), 'i': i + 1, 'of': len(qs)}
                       for i, x in enumerate(qs)]
         first = qs[0]
         cap = f"{first['q']}\n\n{first['a']}\n\n{t['more']}: {url}"
