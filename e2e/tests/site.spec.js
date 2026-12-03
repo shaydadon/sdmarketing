@@ -240,7 +240,7 @@ test.describe('articles', () => {
     await page.goto('/');
     if (isMobile) await page.locator('[data-nav-toggle]').click();
     const links = page.locator(isMobile ? '.mobile-nav > ul > li:not(.mn-lang) > a' : '[data-nav] a');
-    await expect(links).toHaveText([/שירותים/, /ככה זה עובד/, /פרויקטים/, /מאמרים/, /אודות/, /צור קשר/]);
+    await expect(links).toHaveText([/אוטומציות/, /שירותים/, /פרויקטים/, /מאמרים/, /אודות/, /צור קשר/]);
     await expect(page.locator('.mobile-nav .mn-sub')).toHaveCount(0);
     await links.nth(3).click();
     await expect(page).toHaveURL(/\/articles$/);
@@ -489,11 +489,11 @@ test.describe('english version', () => {
     await expect(page.locator('h1')).toContainText('WhatsApp Chatbot for Business');
   });
 
-  test('the English menu has Services, In action, Projects, Articles, About, Contact, and every link stays in English', async ({ page, isMobile }) => {
+  test('the English menu has Automations, Services, Projects, Articles, About, Contact, and every link stays in English', async ({ page, isMobile }) => {
     await page.goto('/en/');
     if (isMobile) await page.locator('[data-nav-toggle]').click();
     const links = page.locator(isMobile ? '.mobile-nav > ul > li:not(.mn-lang) > a' : '[data-nav] a');
-    await expect(links).toHaveText([/Services/, /In action/, /Projects/, /Articles/, /About/, /Contact/]);
+    await expect(links).toHaveText([/Automations/, /Services/, /Projects/, /Articles/, /About/, /Contact/]);
     await expect(page.locator('header a.logo')).toHaveAttribute('href', '/en/');
     for (const p of EN_PAGES) {
       await page.goto(p.path);

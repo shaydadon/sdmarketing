@@ -74,7 +74,7 @@ jobs:
     name: Deploy
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (github.ref_name == 'main' && 'live' || 'dev') }}
       HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
@@ -87,6 +87,8 @@ jobs:
       DEV_PATH: ${{ secrets.DEV_PATH }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the deploy compares against the last deployed commit
 
       # HOSTINGER_API_TOKEN set -> upload through the Hostinger API (does not need SSH).
       # Otherwise -> rsync over SSH (needs SSH Access turned on in hPanel).
@@ -113,9 +115,19 @@ jobs:
           echo "url=https://$DOMAIN" >> "$GITHUB_OUTPUT"
           echo "### Target: $TARGET (https://$DOMAIN) via $METHOD" >> "$GITHUB_STEP_SUMMARY"
 
+      # Sends only the files changed since the last deploy. If Hostinger's file server does not
+      # answer (exit 75: it blocks addresses for a while after many requests), waits and tries again.
       - name: Upload site (Hostinger API)
         if: steps.cfg.outputs.method == 'api'
-        run: bash .github/scripts/hostinger-deploy.sh "${{ steps.cfg.outputs.domain }}" "$TARGET"
+        run: |
+          for i in 1 2 3 4; do
+            bash .github/scripts/hostinger-deploy.sh "${{ steps.cfg.outputs.domain }}" "$TARGET"; rc=$?
+            [ "$rc" = 75 ] || exit "$rc"
+            [ "$i" = 4 ] && break
+            echo "File server not answering (try $i of 4). Trying again in 2 minutes."; sleep 120
+          done
+          echo "::error::Hostinger's file server did not answer from GitHub for about 8 minutes. Nothing was changed on the site. Re-run this workflow later (Actions > Deploy to Hostinger > Re-run)."
+          exit 1
 
       - name: Set up SSH
         if: steps.cfg.outputs.method == 'ssh'

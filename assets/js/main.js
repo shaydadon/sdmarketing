@@ -319,7 +319,7 @@
     }
   }
 
-  // Videos on the "See it in action" page play only while on screen (muted, looping).
+  // Videos on the automations page play only while on screen (muted, looping).
   // With reduced motion they don't autoplay: the poster shows and the controls let people play them.
   const inview = document.querySelectorAll('video[data-inview-video]');
   if (inview.length) {

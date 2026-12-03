@@ -1648,3 +1648,14 @@ footer ul a,.f-bot nav a{display:inline-flex;align-items:center;min-height:44px}
 .ck .ck-no{background:transparent;color:#fff;border-color:#4a4a4a}
 .ck .ck-no:hover{border-color:#fff}
 @media (max-width:800px){.ck{inset-inline:12px;bottom:12px;padding:18px}}
+
+/* Services page: the automations block links to the automations page */
+.svc-demo{margin-top:28px}
+.svc-demo + .svc-guide{display:flex}
+/* Projects page: a band after the automation cases pointing to the automations page */
+.auto-more{padding:56px 0 88px}
+.auto-more-box{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:32px 36px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.auto-more-box h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 8px}
+.auto-more-box p{margin:0;color:var(--mute);max-width:560px}
+.auto-more-box .btn{flex-shrink:0}
+@media (max-width:720px){.auto-more{padding:40px 0 64px}.auto-more-box{flex-direction:column;align-items:flex-start;padding:24px 20px}}

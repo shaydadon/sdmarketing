@@ -12,7 +12,7 @@ API=https://developers.hostinger.com/api/hosting/v1
 : "${HOSTINGER_API_TOKEN:?HOSTINGER_API_TOKEN is not set}"
 : "${HOSTINGER_USER:?HOSTINGER_USER is not set}"
 
-creds=$(curl -sS --fail-with-body --retry 3 -X POST "$API/files/upload-urls" \
+creds=$(curl -sS --fail-with-body --retry 3 --connect-timeout 15 --max-time 60 -X POST "$API/files/upload-urls" \
   -H "Authorization: Bearer ${HOSTINGER_API_TOKEN}" -H 'Content-Type: application/json' \
   -d "{\"username\":\"$HOSTINGER_USER\",\"domain\":\"$DOMAIN\"}") \
   || { echo "::error::Could not get an upload URL from Hostinger: $creds"; exit 1; }
@@ -22,9 +22,9 @@ TUS=(-H "X-Auth: $(jq -r .auth_key <<<"$creds")" -H "X-Auth-Rest: $(jq -r .rest_
 upload() {
   local f=$1 size c1 c2
   size=$(stat -c%s "$f")
-  c1=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$URL/$f?override=true" "${TUS[@]}" \
+  c1=$(curl -sS --connect-timeout 15 --max-time 120 -o /dev/null -w '%{http_code}' -X POST "$URL/$f?override=true" "${TUS[@]}" \
        -H "Upload-Length: $size" -H "Upload-Offset: 0")
-  c2=$(curl -sS -o /dev/null -w '%{http_code}' -X PATCH "$URL/$f?override=true" "${TUS[@]}" \
+  c2=$(curl -sS --connect-timeout 15 --max-time 120 -o /dev/null -w '%{http_code}' -X PATCH "$URL/$f?override=true" "${TUS[@]}" \
        -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: 0" --data-binary "@$f")
   echo "$c1 $c2 $f"
   [ "$c1" = 201 ] && [ "$c2" = 204 ]

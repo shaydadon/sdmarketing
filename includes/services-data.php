@@ -4,6 +4,7 @@ if (($GLOBALS['lang'] ?? 'he') === 'en') { require __DIR__ . '/en/services-data.
 $services = [
     [
         'id'       => 'automations',
+        'demo'     => ['href' => 'demos', 'label' => 'לראות 9 אוטומציות בפעולה'],
         'icon'     => 'flow',
         'title'    => 'אוטומציות לעסקים',
         'lead'     => 'כל פעולה שחוזרת על עצמה (הודעה, מייל, עדכון בטבלה) עוברת לרוץ לבד.',
