@@ -10,7 +10,7 @@ $rc_p = 'assets/img/demos/' . $lang . '/';
         <h2 id="case-reels-title"><?= tr('אוטומציית תוכן לרשתות החברתיות', 'Social media content automation') ?></h2>
       </div>
       <div>
-        <p class="desc"><?= tr('אוטומציה שבניתי לאתר הזה: כל מאמר חדש הופך ל־2 רילס בעברית ובאנגלית, שמתפרסמים בפייסבוק, באינסטגרם ובלינקדאין.', 'An automation I built for this site: every new article becomes 2 reels in Hebrew and English, posted to Facebook, Instagram and LinkedIn.') ?></p>
+        <p class="desc"><?= tr('אוטומציה שבניתי: כל מאמר חדש באתר הופך ל־2 רילס בעברית ובאנגלית, שמתפרסמים בפייסבוק, באינסטגרם ובלינקדאין.', 'An automation I built: every new article on the site becomes 2 reels in Hebrew and English, posted to Facebook, Instagram and LinkedIn.') ?></p>
         <?php case_details(
             tr('כל מאמר חדש צריך גם סרטונים לרשתות, בשתי שפות ובשלוש רשתות. לעשות את זה ידנית בכל פעם זו אותה עבודה שוב ושוב.', 'Every new article also needs videos for social media, in two languages and on three networks. Doing that by hand each time is the same work over and over.'),
             $is_en
