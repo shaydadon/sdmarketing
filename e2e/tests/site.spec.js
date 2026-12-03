@@ -14,7 +14,7 @@ const PAGES = [
   { path: '/terms', name: 'terms' },
   { path: '/privacy', name: 'privacy' },
   { path: '/accessibility', name: 'accessibility' },
-  { path: '/demos', name: 'demos' },
+  { path: '/automations', name: 'automations' },
   // English (LTR) versions under /en/
   { path: '/en/', name: 'en-home', en: true },
   { path: '/en/services', name: 'en-services', en: true },
@@ -26,7 +26,7 @@ const PAGES = [
   { path: '/en/terms', name: 'en-terms', en: true },
   { path: '/en/privacy', name: 'en-privacy', en: true },
   { path: '/en/accessibility', name: 'en-accessibility', en: true },
-  { path: '/en/demos', name: 'en-demos', en: true },
+  { path: '/en/automations', name: 'en-automations', en: true },
 ];
 const EN_PAGES = PAGES.filter((p) => p.en);
 const WA_NUMBER = '972526203423';
@@ -171,6 +171,9 @@ test.describe('clean URLs', () => {
     ['/accessibility.php', '/accessibility'],
     ['/article.php?slug=landing-page', '/articles/landing-page'],
     ['/services/', '/services'],
+    ['/demos', '/automations'],
+    ['/en/demos', '/en/automations'],
+    ['/automations.php', '/automations'],
   ];
   for (const [from, to] of OLD_TO_NEW) {
     test(`${from} moves permanently to ${to}`, async ({ request }) => {
@@ -693,7 +696,7 @@ test.describe('SEO guide and English articles', () => {
 
 test.describe('automation quiz', () => {
   test('three answers lead to a suggested demo and a WhatsApp message with the answers', async ({ page }) => {
-    await page.goto('/demos');
+    await page.goto('/automations');
     const quiz = page.locator('#quiz');
     const next = quiz.locator('[data-quiz-next]');
     await expect(quiz.locator('.qz-step:visible')).toHaveCount(1);

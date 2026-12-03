@@ -4,7 +4,7 @@
 $services = [
     [
         'id'       => 'automations',
-        'demo'     => ['href' => 'demos', 'label' => 'See 9 automations in action'],
+        'demo'     => ['href' => 'automations', 'label' => 'See 9 automations in action'],
         'icon'     => 'flow',
         'title'    => 'Business automation',
         'lead'     => 'Repetitive tasks like follow-up messages, emails and spreadsheet updates run on their own.',

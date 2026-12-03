@@ -5,7 +5,7 @@ $root = dirname(__DIR__);
 $uri  = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $qs   = $_SERVER['QUERY_STRING'] ?? '';
 $get  = in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true);
-$pages = 'services|demos|projects|articles|about|contact|terms|privacy|accessibility';
+$pages = 'services|automations|projects|articles|about|contact|terms|privacy|accessibility';
 
 function redirect(string $to): void
 {
@@ -23,6 +23,9 @@ function serve(string $script, string $root): void
 }
 
 // Old addresses -> clean ones (301), like .htaccess
+if (preg_match('#^/(en/)?demos(\.php)?/?$#', $uri, $m)) {
+    redirect('/' . ($m[1] ?? '') . 'automations');
+}
 if ($get && $uri === '/index.php') {
     redirect('/' . ($qs !== '' ? '?' . $qs : ''));
 }
