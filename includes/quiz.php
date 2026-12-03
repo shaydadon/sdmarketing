@@ -18,7 +18,9 @@ $qz_q = [
         ],
     ],
     'loss' => [
-        'title' => tr('איפה הכי הרבה לקוחות הולכים לכם לאיבוד?', 'Where do you lose the most customers?'),
+        'title' => tr('איפה לקוחות הולכים לכם לאיבוד?', 'Where do you lose customers?'),
+        'hint'  => tr('אפשר לבחור יותר מתשובה אחת', 'Pick as many as apply'),
+        'multi' => true,
         'opts'  => [
             'slow'     => tr('פניות שלא מקבלות מענה מהר', 'Messages that don’t get a quick reply'),
             'calls'    => tr('שיחות שלא נענו', 'Missed calls'),
@@ -30,7 +32,9 @@ $qz_q = [
         ],
     ],
     'time' => [
-        'title' => tr('מה גוזל לכם הכי הרבה זמן כל שבוע?', 'What takes up most of your time each week?'),
+        'title' => tr('מה גוזל לכם זמן כל שבוע?', 'What takes up your time each week?'),
+        'hint'  => tr('אפשר לבחור יותר מתשובה אחת', 'Pick as many as apply'),
+        'multi' => true,
         'opts'  => [
             'answers'  => tr('לענות שוב ושוב על אותן שאלות', 'Answering the same questions again and again'),
             'schedule' => tr('לקבוע תורים ולשלוח תזכורות', 'Booking appointments and sending reminders'),
@@ -42,12 +46,40 @@ $qz_q = [
     ],
 ];
 
-// The demo each answer points to: where customers are lost decides it; "not sure" goes by business type.
-$qz_rules = [
-    'loss' => ['calls' => '04-plumber', 'cancel' => '03-hair-salon', 'quotes' => '06-quote-followup', 'carts' => '05-abandoned-cart', 'noreturn' => '08-review-rebook'],
-    'slow' => ['kids' => '01-kindergarten', 'studio' => '02-personal-trainer', 'trade' => '04-plumber', '*' => '01-kindergarten'],
-    'biz'  => ['clinic' => '08-review-rebook', 'beauty' => '03-hair-salon', 'trade' => '04-plumber', 'kids' => '01-kindergarten',
-               'studio' => '07-welcome-sequence', 'shop' => '05-abandoned-cart', 'services' => '06-quote-followup', 'other' => '01-kindergarten'],
+// Which demo to suggest. Every answer adds points to the demos it fits, in all three questions:
+// a place where customers are lost weighs most (3), the business type gives 3 to the demo made for
+// it and 1 to a close one, and each time-consuming task adds 1-3. The suggestion is always a demo
+// that solves a problem picked in question 2 (any demo after "not sure"): the one made for this
+// business type if there is one, otherwise the one with the most points. Other demos with 3 points
+// or more are listed under it as further matches. assets/js/quiz.js does the counting.
+$qz_scores = [
+    'biz'  => [
+        'clinic'   => ['08-review-rebook' => 3, '03-hair-salon' => 1],
+        'beauty'   => ['03-hair-salon' => 3, '08-review-rebook' => 1],
+        'trade'    => ['04-plumber' => 3, '06-quote-followup' => 1],
+        'kids'     => ['01-kindergarten' => 3, '07-welcome-sequence' => 1],
+        'studio'   => ['02-personal-trainer' => 3, '07-welcome-sequence' => 1],
+        'shop'     => ['05-abandoned-cart' => 3, '07-welcome-sequence' => 1],
+        'services' => ['06-quote-followup' => 3, '02-personal-trainer' => 1],
+        'other'    => [],
+    ],
+    'loss' => [
+        'slow'     => ['01-kindergarten' => 3, '02-personal-trainer' => 3],
+        'calls'    => ['04-plumber' => 3],
+        'cancel'   => ['03-hair-salon' => 3],
+        'quotes'   => ['06-quote-followup' => 3],
+        'carts'    => ['05-abandoned-cart' => 3],
+        'noreturn' => ['08-review-rebook' => 3, '07-welcome-sequence' => 1],
+        'unsure'   => [],
+    ],
+    'time' => [
+        'answers'  => ['01-kindergarten' => 2, '02-personal-trainer' => 2],
+        'schedule' => ['02-personal-trainer' => 2, '01-kindergarten' => 1, '03-hair-salon' => 1, '08-review-rebook' => 1],
+        'followup' => ['06-quote-followup' => 2, '02-personal-trainer' => 1],
+        'data'     => ['04-plumber' => 1, '01-kindergarten' => 1],
+        'email'    => ['05-abandoned-cart' => 1, '06-quote-followup' => 1, '07-welcome-sequence' => 1, '08-review-rebook' => 1],
+        'content'  => ['09-social-automation' => 3],
+    ],
 ];
 $qz_demos = [];
 foreach ($demo_groups as $g) {
@@ -62,13 +94,13 @@ foreach ($demo_groups as $g) {
 }
 $qz_data = [
     'wa'    => $site['whatsapp'],
-    'rules' => $qz_rules,
+    'scores' => $qz_scores,
     'demos' => $qz_demos,
     'msg'   => [
         'intro' => tr('היי שי, מילאתי את השאלון באתר:', 'Hi Shay, I filled in the quiz on your site:'),
         'biz'   => tr('סוג העסק', 'Business'),
         'loss'  => tr('איפה הולכים לקוחות', 'Where customers get lost'),
-        'time'  => tr('מה גוזל הכי הרבה זמן', 'What takes the most time'),
+        'time'  => tr('מה גוזל זמן', 'What takes up time'),
         'end'   => tr('אשמח לשמוע מאיפה כדאי להתחיל.', 'I’d like to hear where to start.'),
     ],
 ];
@@ -87,9 +119,10 @@ $qz_data = [
         <?php $n = 0; foreach ($qz_q as $key => $q): $n++; ?>
         <fieldset class="qz-step" data-quiz-step="<?= $n ?>" data-key="<?= e($key) ?>">
           <legend><span class="qz-n"><?= $n ?>/3</span><?= e($q['title']) ?></legend>
+          <?php if (!empty($q['hint'])): ?><p class="qz-hint"><?= e($q['hint']) ?></p><?php endif; ?>
           <div class="qz-opts">
             <?php foreach ($q['opts'] as $v => $label): ?>
-            <label class="qz-opt"><input type="radio" name="<?= e($key) ?>" value="<?= e($v) ?>" data-label="<?= e($label) ?>"><span><?= e($label) ?></span></label>
+            <label class="qz-opt"><input type="<?= empty($q['multi']) ? 'radio' : 'checkbox' ?>" name="<?= e($key) ?>" value="<?= e($v) ?>" data-label="<?= e($label) ?>"<?= $v === 'unsure' ? ' data-exclusive' : '' ?>><span><?= e($label) ?></span></label>
             <?php endforeach; ?>
           </div>
         </fieldset>
@@ -111,6 +144,10 @@ $qz_data = [
             <h4><?= tr('מאחורי הקלעים', 'Behind the scenes') ?></h4>
             <ol class="dm-flow" data-quiz-flow></ol>
             <a class="link qz-watch" href="#" data-quiz-demo-link><?= tr('לצפייה בסרטון', 'Watch the video') ?> <?= icon('arrow') ?></a>
+            <div class="qz-also" hidden data-quiz-also>
+              <h4><?= tr('מתאים גם לתשובות שלכם', 'Also fits your answers') ?></h4>
+              <ul data-quiz-also-list></ul>
+            </div>
           </div>
         </div>
         <div class="qz-send">
@@ -124,4 +161,4 @@ $qz_data = [
     </div>
   </div>
 </section>
-<script src="<?= url('assets/js/quiz.js?v=2') ?>" defer></script>
+<script src="<?= url('assets/js/quiz.js?v=3') ?>" defer></script>
