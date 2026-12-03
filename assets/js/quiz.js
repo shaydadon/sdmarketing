@@ -1,5 +1,5 @@
 // "Which automation fits your business?" quiz (includes/quiz.php): one question at a time, then a
-// suggested demo and a WhatsApp link with the answers written in.
+// suggested demo and a WhatsApp link with the answers written in. Questions 2 and 3 take several answers.
 (() => {
   const box = document.querySelector('[data-quiz]');
   if (!box) return;
@@ -23,6 +23,7 @@
   prog.hidden = false;
 
   const picked = (step) => step.querySelector('input:checked');
+  const allPicked = (step) => [...step.querySelectorAll('input:checked')];
 
   function show(i) {
     cur = i;
@@ -34,17 +35,37 @@
     nextLabel.textContent = i === steps.length - 1 ? (isEn ? 'See the result' : 'לתוצאה') : (isEn ? 'Next' : 'הבא');
   }
 
-  function demoFor(a) {
-    const r = cfg.rules;
-    if (r.loss[a.loss]) return r.loss[a.loss];
-    if (a.loss === 'slow') return r.slow[a.biz] || r.slow['*'];
-    return r.biz[a.biz] || r.biz.other;
+  // Every answer adds points to the demos it fits (cfg.scores, see includes/quiz.php). The suggestion
+  // is a demo that solves a problem picked in question 2 (any demo when the answer was "not sure"):
+  // the one made for this business type if there is one, otherwise the one with the most points.
+  // The other demos with 3 points or more follow as further matches, best first.
+  function demosFor(a) {
+    const sc = cfg.scores;
+    const pts = {}; const lossPts = {};
+    const add = (m, to) => Object.entries(m || {}).forEach(([id, n]) => { to[id] = (to[id] || 0) + n; });
+    const bizPts = sc.biz[a.biz] || {};
+    add(bizPts, pts);
+    a.loss.forEach((v) => { add(sc.loss[v], pts); add(sc.loss[v], lossPts); });
+    a.time.forEach((v) => add(sc.time[v], pts));
+    const order = Object.keys(cfg.demos);
+    const byPts = (x, y) => (pts[y] - pts[x]) || ((bizPts[y] || 0) - (bizPts[x] || 0)) || (order.indexOf(x) - order.indexOf(y));
+    const scored = order.filter((id) => pts[id] > 0);
+    if (!scored.length) return [order[0]];
+    const solves = scored.filter((id) => lossPts[id] >= 3);
+    const pool = solves.length ? solves : scored;
+    const main = [...pool].sort((x, y) => ((bizPts[y] || 0) - (bizPts[x] || 0)) || byPts(x, y))[0];
+    return [main, ...scored.filter((id) => id !== main && pts[id] >= 3).sort(byPts)];
   }
 
   function finish() {
     const a = {}; const labels = {};
-    steps.forEach((s) => { const c = picked(s); a[s.dataset.key] = c.value; labels[s.dataset.key] = c.dataset.label; });
-    const id = demoFor(a);
+    steps.forEach((s) => {
+      const c = allPicked(s);
+      a[s.dataset.key] = c.map((i) => i.value);
+      labels[s.dataset.key] = c.map((i) => i.dataset.label).join(', ');
+    });
+    a.biz = a.biz[0];
+    const [id, ...more] = demosFor(a);
     const d = cfg.demos[id];
     result.querySelector('[data-quiz-title]').textContent = d.title;
     result.querySelector('[data-quiz-sub]').textContent = d.sub;
@@ -58,7 +79,16 @@
     img.src = d.poster; img.alt = d.title;
     const flow = result.querySelector('[data-quiz-flow]');
     flow.replaceChildren(...d.flow.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
-    result.querySelectorAll('[data-quiz-demo-link]').forEach((l) => { l.href = `#demo-${id}`; });
+    result.querySelectorAll('.qz-thumb, .qz-watch').forEach((l) => { l.href = `#demo-${id}`; });
+    const also = result.querySelector('[data-quiz-also]');
+    also.querySelector('[data-quiz-also-list]').replaceChildren(...more.slice(0, 3).map((m) => {
+      const li = document.createElement('li');
+      const l = Object.assign(document.createElement('a'), { href: `#demo-${m}`, textContent: cfg.demos[m].title });
+      l.dataset.quizDemoLink = '';
+      li.append(l);
+      return li;
+    }));
+    also.hidden = !more.length;
     const m = cfg.msg;
     const text = [m.intro, `• ${m.biz}: ${labels.biz}`, `• ${m.loss}: ${labels.loss}`, `• ${m.time}: ${labels.time}`, m.end].join('\n');
     result.querySelector('[data-quiz-wa]').href = `https://wa.me/${cfg.wa}?text=${encodeURIComponent(text)}`;
@@ -66,11 +96,18 @@
     result.hidden = false;
     result.focus({ preventScroll: true });
     box.closest('section').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    track('quiz_complete', { business: a.biz, lost_at: a.loss, time_on: a.time, suggestion: id });
+    track('quiz_complete', { business: a.biz, lost_at: a.loss.join(','), time_on: a.time.join(','), suggestion: id });
   }
 
   form.addEventListener('change', (e) => {
-    if (e.target.matches('input[type=radio]')) next.disabled = false;
+    const t = e.target;
+    // "Not sure yet" can't be picked together with a real answer.
+    if (t.type === 'checkbox' && t.checked) {
+      t.closest('[data-quiz-step]').querySelectorAll('input:checked').forEach((o) => {
+        if (o !== t && ('exclusive' in t.dataset || 'exclusive' in o.dataset)) o.checked = false;
+      });
+    }
+    next.disabled = !picked(steps[cur]);
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
