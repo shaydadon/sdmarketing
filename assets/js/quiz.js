@@ -48,7 +48,13 @@
     const d = cfg.demos[id];
     result.querySelector('[data-quiz-title]').textContent = d.title;
     result.querySelector('[data-quiz-sub]').textContent = d.sub;
-    const img = result.querySelector('[data-quiz-poster]');
+    // The poster is created here, not in the HTML: an <img> with no src reads as a broken image.
+    let img = result.querySelector('[data-quiz-poster]');
+    if (!img) {
+      img = Object.assign(document.createElement('img'), { width: 540, height: 960, decoding: 'async' });
+      img.dataset.quizPoster = '';
+      result.querySelector('.qz-thumb').prepend(img);
+    }
     img.src = d.poster; img.alt = d.title;
     const flow = result.querySelector('[data-quiz-flow]');
     flow.replaceChildren(...d.flow.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));

@@ -104,7 +104,7 @@ $qz_data = [
       <div class="qz-result" hidden data-quiz-result tabindex="-1" aria-live="polite">
         <span class="eyebrow"><?= tr('כדאי להתחיל מכאן', 'A good place to start') ?></span>
         <div class="qz-rec">
-          <a class="qz-thumb" href="#" data-quiz-demo-link><img alt="" width="540" height="960" loading="lazy" decoding="async" data-quiz-poster><span class="qz-play" aria-hidden="true"></span></a>
+          <a class="qz-thumb" href="#" data-quiz-demo-link><span class="qz-play" aria-hidden="true"></span></a>
           <div>
             <h3 data-quiz-title></h3>
             <p class="qz-sub" data-quiz-sub></p>
@@ -124,4 +124,4 @@ $qz_data = [
     </div>
   </div>
 </section>
-<script src="<?= url('assets/js/quiz.js?v=1') ?>" defer></script>
+<script src="<?= url('assets/js/quiz.js?v=2') ?>" defer></script>
