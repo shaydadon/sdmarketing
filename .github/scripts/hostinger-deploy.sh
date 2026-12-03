@@ -33,10 +33,10 @@ AK=$(jq -r .auth_key <<<"$creds")
 RK=$(jq -r .rest_auth_key <<<"$creds")
 TUS=(-H "X-Auth: $AK" -H "X-Auth-Rest: $RK" -H "Tus-Resumable: 1.0.0")
 # A stalled connection must fail fast and be retried, not hang until the job times out.
-LIMIT=(--connect-timeout 15 --max-time 120)
+LIMIT=(--connect-timeout 10 --max-time 120)
 
 upload() {
-  local f=$1 size c1 c2
+  local f=$1 size
   size=$(stat -c%s "$f")
   c1=$(curl -sS "${LIMIT[@]}" -o /dev/null -w '%{http_code}' -X POST "$URL/$f?override=true" "${TUS[@]}" \
        -H "Upload-Length: $size" -H "Upload-Offset: 0")
@@ -46,9 +46,14 @@ upload() {
   [ "$c1" = 201 ] && [ "$c2" = 204 ]
 }
 
-failed=0
+failed=0; down=0
 while read -r f; do
-  upload "$f" || { sleep 3; upload "$f"; } || { echo "::error::Upload failed: $f"; failed=1; }
+  if upload "$f" || { sleep 3; upload "$f"; }; then down=0; continue; fi
+  echo "::error::Upload failed: $f"; failed=1
+  # Three files in a row with no connection at all: the file server is unreachable, so stop
+  # now instead of waiting out every remaining file.
+  if [ "$c1" = 000 ]; then down=$((down + 1)); else down=0; fi
+  if [ "$down" -ge 3 ]; then echo "::error::Cannot reach the Hostinger file server ($(sed -E "s#https?://([^/]+).*#\\1#" <<<"$URL")). Stopping; try again later."; exit 1; fi
 done < /tmp/deploy-files.txt
 [ "$failed" = 0 ] || exit 1
 
