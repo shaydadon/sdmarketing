@@ -72,6 +72,17 @@ require __DIR__ . '/includes/case-details.php';
 <?php endforeach; ?>
 <?php require __DIR__ . '/includes/wa-demo.php'; ?>
 <?php require __DIR__ . '/includes/reels-case.php'; ?>
+<section class="auto-more" data-cat="automations" aria-labelledby="auto-more-title">
+  <div class="wrap">
+    <div class="auto-more-box">
+      <div>
+        <h2 id="auto-more-title"><?= tr('עוד אוטומציות, בסרטונים קצרים.', 'More automations, in short videos.') ?></h2>
+        <p><?= tr('בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד, ומתחת לכל סרטון מה קורה מאחורי הקלעים.', 'WhatsApp bots, email sequences and content that posts itself, with what happens behind the scenes under each video.') ?></p>
+      </div>
+      <a class="btn btn-ink" href="<?= lurl('demos') ?>"><?= tr('לכל האוטומציות', 'See all automations') ?><?= icon('arrow') ?></a>
+    </div>
+  </div>
+</section>
 </div>
 
 <section class="next" style="padding-top:0">
