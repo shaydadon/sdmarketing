@@ -173,7 +173,53 @@
 
   /* ---------- hero ---------- */
   var hero = $('[data-hero]'), scene = $('[data-hero-scene]'), copy = $('[data-hero-copy]'), tag = $('[data-hero-tag]'), cue = $('[data-cue]');
-  addSteam($('[data-steam]'), hero);
+
+  /* scroll-scrubbed video: frames cut from an AI clip, drawn to a canvas */
+  var FR = { n: 86, w: 1280, h: 732, src: function (i) { return '/concepts/lilach/frames/f' + ('00' + (i + 1)).slice(-3) + '.webp'; } };
+  var fc = $('[data-frames]'), fx2 = fc.getContext('2d'), frames = [], want = 0, drawn = -1, fW = 0, fH = 0, fdpr = 1;
+  function sizeFrames() {
+    fdpr = Math.min(window.devicePixelRatio || 1, 2);
+    fW = fc.clientWidth; fH = fc.clientHeight;
+    fc.width = Math.round(fW * fdpr); fc.height = Math.round(fH * fdpr); drawn = -1;
+  }
+  function drawFrame(p) {
+    var i = Math.round(p * (FR.n - 1)), k = i;
+    while (k > 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;
+    var im = frames[k]; if (!im || !im.naturalWidth) return;
+    // on desktop the mug starts off to the side of the headline, then slides to the centre
+    var q = mqMobile.matches ? 1 : clamp(p / .45), extra = mqMobile.matches ? 0 : .22 * (1 - q);
+    var mob = mqMobile.matches;
+    // phones: the landscape clip sits in the upper part of the screen instead of being cropped to a sliver
+    var s = mob ? Math.max(fW / FR.w, fH * .62 / FR.h) : Math.max(fW / FR.w, fH / FR.h) * (1 + extra), dw = FR.w * s, dh = FR.h * s;
+    var dx = (fW - dw) / 2 + (EN ? 1 : -1) * (dw - fW) / 2 * (1 - q) * .95, dy = mob ? fH * .05 : (fH - dh) / 2;
+    var key = k + ':' + dx.toFixed(1) + ':' + s.toFixed(4);
+    if (key === drawn) return; drawn = key;
+    fx2.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+    if (mob) { fx2.fillStyle = '#0d0805'; fx2.fillRect(0, 0, fW, fH); }
+    fx2.drawImage(im, dx, dy, dw, dh);
+    if (mob) {
+      var g1 = fx2.createLinearGradient(0, dy + dh * .7, 0, dy + dh);
+      g1.addColorStop(0, 'rgba(13,8,5,0)'); g1.addColorStop(1, '#0d0805');
+      fx2.fillStyle = g1; fx2.fillRect(0, dy, fW, dh + 1);
+      var g0 = fx2.createLinearGradient(0, dy, 0, dy + dh * .12);
+      g0.addColorStop(0, '#0d0805'); g0.addColorStop(1, 'rgba(13,8,5,0)');
+      fx2.fillStyle = g0; fx2.fillRect(0, 0, fW, dy + dh * .12);
+    }
+    fc.classList.add('ready');
+  }
+  (function load() {
+    var order = [0]; for (var i = 1; i < FR.n; i++) order.push(i);
+    var next = 0, busy = 0;
+    function pump() {
+      while (busy < 6 && next < order.length) {
+        var idx = order[next++], im = new Image(); busy++;
+        im.decoding = 'async';
+        im.onload = im.onerror = function () { busy--; drawn = -1; drawFrame(progress(hero)); pump(); };
+        im.src = FR.src(idx); frames[idx] = im;
+      }
+    }
+    pump();
+  })();
 
   function progress(sec) {
     var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
@@ -182,8 +228,7 @@
   function heroFrame() {
     var p = progress(hero);
     var e = 1 - Math.pow(1 - p, 2);
-    var mob = mqMobile.matches, sx = mob ? 0 : (EN ? -9.68 : 9.68) * clamp(p / .55);
-    scene.style.transform = 'translate3d(' + sx.toFixed(3) + '%,' + (-2.5 * e).toFixed(3) + '%,0) scale(' + (1 + (mob ? .06 : .16) * e).toFixed(4) + ')';
+    drawFrame(p);
     var c = clamp((p - .12) / .26);
     copy.style.opacity = (1 - c).toFixed(3);
     copy.style.transform = 'translate3d(0,' + (-60 * c).toFixed(1) + 'px,0)';
@@ -291,12 +336,12 @@
       heroFrame(); glazeFrame();
     });
   }
-  function onResize() { steams.forEach(function (s) { s.size(); }); placeCards(); onScroll(); }
+  function onResize() { steams.forEach(function (s) { s.size(); }); sizeFrames(); placeCards(); onScroll(); }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCards);
   window.addEventListener('load', onResize);
-  placeCards(); onScroll();
+  sizeFrames(); placeCards(); onScroll();
 
   /* ---------- reveal ---------- */
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
