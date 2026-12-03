@@ -7,8 +7,7 @@ $rc_p = 'assets/img/demos/' . $lang . '/';
   <div class="wrap">
     <div class="case-head">
       <div>
-        <h2 id="case-reels-title"><?= tr('מאמר ← רילס', 'Article → Reels') ?></h2>
-        <div class="tags"><span class="tag acc"><?= tr('אוטומציית תוכן לרשתות החברתיות', 'Social media content automation') ?></span></div>
+        <h2 id="case-reels-title"><?= tr('אוטומציית תוכן לרשתות החברתיות', 'Social media content automation') ?></h2>
       </div>
       <div>
         <p class="desc"><?= tr('אוטומציה שבניתי לאתר הזה: כל מאמר חדש הופך ל־2 רילס בעברית ובאנגלית, שמתפרסמים בפייסבוק, באינסטגרם ובלינקדאין.', 'An automation I built for this site: every new article becomes 2 reels in Hebrew and English, posted to Facebook, Instagram and LinkedIn.') ?></p>
