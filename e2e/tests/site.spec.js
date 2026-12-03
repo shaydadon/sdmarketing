@@ -727,7 +727,7 @@ test.describe('automation quiz', () => {
     await expect(quiz.locator('[data-quiz-also-list] a')).toHaveAttribute('href', '#demo-03-hair-salon');
     const wa = decodeURIComponent(await quiz.locator('[data-quiz-wa]').getAttribute('href'));
     expect(wa).toContain('https://wa.me/972526203423?text=');
-    expect(wa).toContain('ביטולים ותורים שנשארים ריקים, שיחות שלא נענו');
+    expect(wa).toContain('שיחות שלא נענו, ביטולים ותורים שנשארים ריקים');
     expect(wa).toContain('לקבוע תורים ולשלוח תזכורות, לשלוח מיילים ללקוחות');
     await quiz.locator('[data-quiz-restart]').click();
     await expect(quiz.locator('.qz-step.cur')).toHaveAttribute('data-quiz-step', '1');
