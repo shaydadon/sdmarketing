@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
 $page_id    = 'demos';
-$page_title = tr('ככה זה עובד: אוטומציות לעסקים בפעולה | SDmarketing', 'See It in Action: Business Automations, Running | SDmarketing');
+$page_title = tr('אוטומציות לעסקים: בוטים לוואטסאפ, מיילים ותוכן | SDmarketing', 'Business Automations: WhatsApp Bots, Email and Content | SDmarketing');
 $page_desc  = tr('סרטונים קצרים של אוטומציות שרצות לבד: בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד. מתחת לכל סרטון, מה קורה מאחורי הקלעים.', 'Short videos of automations running on their own: WhatsApp bots, email sequences and content that posts itself, with what happens behind the scenes under each one.');
 $og_image   = 'assets/img/demos/' . $lang . '/09-social-automation.webp';
 require __DIR__ . '/includes/header.php';
@@ -13,12 +13,12 @@ $pdir = 'assets/img/demos/' . $lang . '/';
 <section class="hero dark">
   <div class="glow" style="top:-100px;left:-200px" aria-hidden="true"></div>
   <div class="wrap p-hero">
-    <nav class="crumb" aria-label="<?= tr('מיקום בעמוד', 'Breadcrumb') ?>"><a href="<?= lurl('') ?>"><?= tr('בית', 'Home') ?></a> / <b><?= tr('ככה זה עובד', 'See it in action') ?></b></nav>
+    <nav class="crumb" aria-label="<?= tr('מיקום בעמוד', 'Breadcrumb') ?>"><a href="<?= lurl('') ?>"><?= tr('בית', 'Home') ?></a> / <b><?= tr('אוטומציות', 'Automations') ?></b></nav>
     <div class="row">
-      <h1 id="page-title"><?= tr('ככה זה עובד<span>אוטומציות בפעולה.</span>', 'See it in action<span>Automations, running.</span>') ?></h1>
+      <h1 id="page-title"><?= tr('אוטומציות<span>שרצות לבד.</span>', 'Automations<span>that run on their own.</span>') ?></h1>
     </div>
     <div class="row" style="align-items:center;margin-top:36px">
-      <p class="lead" style="margin:0;max-width:620px"><?= tr('תשעה תהליכים יומיומיים שרצים לבד: בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד. מתחת לכל סרטון, מה קורה מאחורי הקלעים.', 'Nine everyday workflows that run on their own: WhatsApp bots, email sequences and content that posts itself. Under each video, what happens behind the scenes.') ?></p>
+      <p class="lead" style="margin:0;max-width:620px"><?= tr('תשעה תהליכים יומיומיים: בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד. מתחת לכל סרטון, מה קורה מאחורי הקלעים.', 'Nine everyday workflows: WhatsApp bots, email sequences and content that posts itself. Under each video, what happens behind the scenes.') ?></p>
     </div>
     <nav class="dm-jump" aria-label="<?= tr('קפיצה לקבוצה', 'Jump to a group') ?>">
       <?php foreach ($demo_groups as $g): ?><a href="#<?= e($g['id']) ?>"><?= e($g['title']) ?> <small><?= count($g['items']) ?></small></a><?php endforeach; ?>

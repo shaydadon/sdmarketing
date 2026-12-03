@@ -1,5 +1,5 @@
 <?php
-// The workflow videos on the "See it in action" page (demos.php), grouped.
+// The workflow videos on the automations page (demos.php), grouped.
 // Video and poster: assets/video/demos/<lang>/<id>.mp4 and assets/img/demos/<lang>/<id>.webp.
 // The copy matches what each video shows; "flow" is what happens behind the scenes.
 // 'wa' is the WhatsApp message the "I want this" link opens with.
