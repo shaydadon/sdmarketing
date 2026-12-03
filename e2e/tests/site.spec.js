@@ -690,3 +690,30 @@ test.describe('SEO guide and English articles', () => {
     expect(xml).toMatch(/<loc>https:\/\/sdmarketing\.co\.il\/articles\/seo-for-small-business<\/loc>[^\n]*hreflang="en" href="https:\/\/sdmarketing\.co\.il\/en\/articles\/seo-for-small-business"/);
   });
 });
+
+test.describe('automation quiz', () => {
+  test('three answers lead to a suggested demo and a WhatsApp message with the answers', async ({ page }) => {
+    await page.goto('/demos');
+    const quiz = page.locator('#quiz');
+    const next = quiz.locator('[data-quiz-next]');
+    await expect(quiz.locator('.qz-step:visible')).toHaveCount(1);
+    await expect(next).toBeDisabled();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'בעל מקצוע' }).click();
+    await next.click();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'שיחות שלא נענו' }).click();
+    await next.click();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'לקבוע תורים' }).click();
+    await next.click();
+    await expect(quiz.locator('[data-quiz-result]')).toBeVisible();
+    await expect(quiz.locator('[data-quiz-title]')).toHaveText(/שיחה שלא נענתה/);
+    await expect(quiz.locator('.qz-watch')).toHaveAttribute('href', '#demo-04-plumber');
+    await expect(page.locator('#demo-04-plumber')).toHaveCount(1);
+    const wa = decodeURIComponent(await quiz.locator('[data-quiz-wa]').getAttribute('href'));
+    expect(wa).toContain('https://wa.me/972526203423?text=');
+    expect(wa).toContain('שיחות שלא נענו');
+    expect(wa).toContain('לקבוע תורים ולשלוח תזכורות');
+    await quiz.locator('[data-quiz-restart]').click();
+    await expect(quiz.locator('.qz-step.cur')).toHaveAttribute('data-quiz-step', '1');
+    await expect(next).toBeDisabled();
+  });
+});

@@ -22,6 +22,7 @@ $pdir = 'assets/img/demos/' . $lang . '/';
     </div>
     <nav class="dm-jump" aria-label="<?= tr('קפיצה לקבוצה', 'Jump to a group') ?>">
       <?php foreach ($demo_groups as $g): ?><a href="#<?= e($g['id']) ?>"><?= e($g['title']) ?> <small><?= count($g['items']) ?></small></a><?php endforeach; ?>
+      <a class="dm-quiz-link" href="#quiz"><?= tr('איזו אוטומציה מתאימה לי?', 'Which one fits my business?') ?> <?= icon('arrow') ?></a>
     </nav>
   </div>
 </section>
@@ -35,7 +36,7 @@ $pdir = 'assets/img/demos/' . $lang . '/';
     </div>
     <div class="dm-grid<?= count($g['items']) === 1 ? ' one' : '' ?>">
       <?php foreach ($g['items'] as $d): ?>
-      <article class="dm-card" aria-labelledby="dm-t-<?= e($d['id']) ?>">
+      <article class="dm-card" id="demo-<?= e($d['id']) ?>" aria-labelledby="dm-t-<?= e($d['id']) ?>">
         <div class="dm-vid">
           <video width="540" height="960" muted loop playsinline preload="none" data-inview-video poster="<?= e(url($pdir . $d['id'] . '.webp')) ?>" aria-label="<?= e(tr('סרטון: ', 'Video: ') . strip_tags(html_entity_decode($d['title']))) ?>">
             <source src="<?= e(url($vdir . $d['id'] . '.mp4')) ?>" type="video/mp4">
@@ -60,7 +61,6 @@ $pdir = 'assets/img/demos/' . $lang . '/';
 <?php endforeach; ?>
 
 <?php
-$cta_title = tr("איזה תהליך אצלכם\nיכול לרוץ לבד?", "Which part of your business\ncould run on its own?");
-$cta_text  = tr('ספרו לי בהודעה קצרה מה העסק עושה ואיפה הולך לכם הכי הרבה זמן. אחזור עם רעיון ראשון שאפשר להתחיל ממנו.', 'Tell me in a short message what your business does and where most of your time goes. I’ll get back to you with a first idea you can start from.');
-require __DIR__ . '/includes/cta.php';
+// The quiz closes the page: it ends in the same WhatsApp conversation the usual CTA box would start.
+require __DIR__ . '/includes/quiz.php';
 require __DIR__ . '/includes/footer.php';
