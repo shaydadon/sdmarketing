@@ -22,7 +22,7 @@ $site = [
 
     // Analytics. Both stay off until filled in, and load only after the visitor accepts cookies
     // (the notice and its footer link appear only once at least one is set).
-    'ga4_id'     => '',   // Google Analytics 4 Measurement ID, e.g. 'G-AB12CD34EF'
+    'ga4_id'     => 'G-SZ0J7N5499',   // Google Analytics 4 Measurement ID, e.g. 'G-AB12CD34EF'
     'clarity_id' => '',   // Microsoft Clarity Project ID, e.g. 'abc12de3fg'
 ];
 $analytics_on = $GLOBALS['analytics_on'] = ($site['ga4_id'] !== '' || $site['clarity_id'] !== '');
