@@ -8,11 +8,12 @@
 <meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#0B0806">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" as="image" href="/concepts/lilach/frames/f001.webp">
+<link rel="preload" as="image" href="/concepts/lilach/frames/td/001.webp" media="(min-width: 761px)">
+<link rel="preload" as="image" href="/concepts/lilach/frames/tm/001.webp" media="(max-width: 760px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@500;700;900&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/concepts/lilach/lilach.css?v=2">
+<link rel="stylesheet" href="/concepts/lilach/lilach.css?v=4">
 </head>
 <body>
 <div class="cbar"><div class="wrap">
@@ -36,48 +37,40 @@
 </header>
 
 <main>
-<!-- 1. The mug, revealed as you scroll -->
-<section class="hero" id="top" data-hero>
+<!-- 1+2. One pinned scene: the camera circles the mug as you scroll, then steam changes the glaze -->
+<section class="stage" id="top" data-stage aria-labelledby="h1">
+  <span class="anchor" id="glazes" aria-hidden="true"></span>
   <div class="pin">
-    <div class="scene" data-hero-scene>
-      <img src="/concepts/lilach/frames/f001.webp" width="1280" height="732" alt="ספל קרמיקה בזיגוג טרקוטה עם קפה חם" data-t-alt="heroAlt" fetchpriority="high">
+    <div class="scene">
+      <picture>
+        <source media="(max-width: 760px)" srcset="/concepts/lilach/frames/tm/001.webp">
+        <img src="/concepts/lilach/frames/td/001.webp" width="1280" height="704" alt="ספל קרמיקה בזיגוג טרקוטה עם קפה חם" data-t-alt="heroAlt" fetchpriority="high">
+      </picture>
       <canvas class="frames" data-frames aria-hidden="true"></canvas>
+      <canvas class="steam" data-steam aria-hidden="true"></canvas>
     </div>
-    <div class="shade"></div>
+    <div class="shade shade-side" data-shade-side></div>
+    <div class="shade shade-g" data-shade-g></div>
     <div class="wrap hero-copy" data-hero-copy>
       <span class="eyebrow" data-t="eyebrow">סטודיו לקרמיקה · תל אביב</span>
-      <h1 data-t="h1">ספל אחד.<br><em>עשוי בידיים.</em></h1>
+      <h1 id="h1" data-t="h1">ספל אחד.<br><em>עשוי בידיים.</em></h1>
       <p data-t="lead">ספלים מחימר אבנית שנזרקים על האובניים ונשרפים פעמיים בתנור. אין שני ספלים זהים.</p>
       <div class="acts">
         <a class="btn btn-light" href="#order" data-t="cta1">לבחירת ספל</a>
         <a class="btn btn-ghost" href="#glazes" data-t="cta2">לראות את הזיגוגים</a>
       </div>
     </div>
-    <div class="glass hero-tag" data-hero-tag aria-hidden="true">
-      <span class="k" data-t="tagK">ספל בוקר</span>
-      <b data-t="tagV">350 מ״ל</b>
-      <span data-t="tagS">חימר אבנית · מתאים למדיח</span>
-    </div>
-    <div class="cue" data-cue aria-hidden="true"><span data-t="cue">גללו</span><i></i></div>
-  </div>
-</section>
-
-<!-- 2. The glazes: each one changes the scene -->
-<section class="glazes" id="glazes" data-glazes aria-labelledby="g-title">
-  <div class="pin">
-    <div class="g-bg" data-g-bg></div>
-    <canvas class="steam" data-steam-g aria-hidden="true"></canvas>
-    <div class="shade shade-g"></div>
-    <div class="wrap g-head">
+    <div class="wrap g-head" data-g-head>
       <span class="eyebrow" data-t="gEyebrow">הזיגוגים</span>
-      <h2 id="g-title"><span data-t="gTitle">הצבע</span><br><em data-g-name>טרקוטה.</em></h2>
+      <h2><span data-t="gTitle">הצבע</span><br><em data-g-name>טרקוטה.</em></h2>
       <p data-g-sub></p>
     </div>
     <div class="cards" data-cards></div>
-    <div class="wrap g-foot">
-      <div class="g-switch" role="tablist" aria-label="בחירת זיגוג" data-t-aria="switchLabel" data-g-switch></div>
+    <div class="wrap g-foot" data-g-foot>
+      <div class="g-switch" role="group" aria-label="בחירת זיגוג" data-t-aria="switchLabel" data-g-switch></div>
       <div class="g-stat"><b>1,240°</b><span data-t="stat">שתי שריפות בתנור</span></div>
     </div>
+    <div class="cue" data-cue aria-hidden="true"><span data-t="cue">גללו</span><i></i></div>
   </div>
 </section>
 
@@ -155,6 +148,6 @@
 </aside>
 <div class="scrim" data-scrim hidden></div>
 
-<script src="/concepts/lilach/lilach.js?v=2" defer></script>
+<script src="/concepts/lilach/lilach.js?v=4" defer></script>
 </body>
 </html>

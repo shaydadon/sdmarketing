@@ -104,228 +104,224 @@
   }
   theme(GLAZES[0]);
 
-  /* ---------- object-fit: cover mapping (image fraction -> element px) ---------- */
-  function cover(W, H, nw, nh) {
-    var s = Math.max(W / nw, H / nh);
-    return { s: s, ox: (W - nw * s) / 2, oy: (H - nh * s) / 2, nw: nw, nh: nh,
-      pt: function (fx, fy) { return [this.ox + fx * nw * s, this.oy + fy * nh * s]; },
-      k: nh * s / 1080 };
-  }
-  // the mobile crop keeps the full height and the mug centred, so fractions match on both
-  function natural() { return mqMobile.matches ? [900, 824] : [1920, 1080]; }
-  function fx(f) { return mqMobile.matches ? (f * 1920 - 370) / 1180 : f; }
+  /* ---------- the stage: one pinned scene driven by scroll ----------
+     0.00-0.12  headline, then it lifts away
+     0.03-0.47  camera orbit around the terracotta mug (frames td/001-121)
+     0.22-0.47  "the colour: terracotta" and its four cards
+     0.47-0.57  a burst of steam; on the same camera angle the mug becomes olive
+     0.53-0.94  the camera orbits back around the olive mug (frames od/121-049)
+     0.60-1.00  "the colour: olive" and its cards                                    */
+  var stage = $('[data-stage]'), copy = $('[data-hero-copy]'), cue = $('[data-cue]');
+  var gHead = $('[data-g-head]'), gName_ = $('[data-g-name]'), gSub = $('[data-g-sub]'), gFoot = $('[data-g-foot]');
+  var shSide = $('[data-shade-side]'), shG = $('[data-shade-g]');
+  var SWAP = .52;
+  var PH = [
+    { set: 't', from: 1, to: 121, p0: .03, p1: .47, cards: [.24, .46], hold: .45 },
+    { set: 'o', from: 121, to: 49, p0: .55, p1: .94, cards: [.62, 1.01], hold: .86 }
+  ];
+  var lin = function (p, a, b) { return clamp((p - a) / (b - a)); };
+  var bell = function (p, c, w) { var d = Math.abs(p - c) / w; return d >= 1 ? 0 : .5 + .5 * Math.cos(Math.PI * d); };
 
-  /* ---------- steam ---------- */
+  function progress(sec) {
+    var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
+    return span > 0 ? clamp(-r.top / span) : 0;
+  }
+
+  /* frames: desktop gets the landscape clips, phones the vertical ones */
+  var fc = $('[data-frames]'), fx = fc.getContext('2d'), fW = 0, fH = 0, fdpr = 1, dev = null, cache = {}, drawnKey = '';
+  function fsrc(set, n) { return '/concepts/lilach/frames/' + set + dev + '/' + ('00' + n).slice(-3) + '.webp'; }
+  function img(set, n) {
+    var k = set + n, im = cache[k];
+    if (!im) { im = cache[k] = new Image(); im.decoding = 'async'; im.onload = function () { drawnKey = ''; render(); }; im.src = fsrc(set, n); }
+    return im;
+  }
+  function ready(im) { return im && im.complete && im.naturalWidth; }
+  function preload() {
+    // terracotta first, in order; then the olive orbit; a few at a time
+    var list = [], i;
+    for (i = 1; i <= 121; i++) list.push(['t', i]);
+    for (i = 121; i >= 49; i--) list.push(['o', i]);
+    var next = 0, busy = 0, mine = dev;
+    (function pump() {
+      while (busy < 6 && next < list.length) {
+        var it = list[next++], k = it[0] + it[1];
+        if (cache[k]) continue;
+        busy++;
+        var im = cache[k] = new Image(); im.decoding = 'async';
+        im.onload = im.onerror = function () { busy--; if (mine === dev) { drawnKey = ''; render(); pump(); } };
+        im.src = fsrc(it[0], it[1]);
+      }
+    })();
+  }
+  function sizeFrames() {
+    fdpr = Math.min(window.devicePixelRatio || 1, 2);
+    fW = fc.clientWidth; fH = fc.clientHeight;
+    fc.width = Math.round(fW * fdpr); fc.height = Math.round(fH * fdpr); drawnKey = '';
+    var want = mqMobile.matches ? 'm' : 'd';
+    if (want !== dev) { dev = want; cache = {}; preload(); }
+  }
+  function frameFor(set, n) {
+    // nearest loaded frame, looking back along the clip
+    var step = set === 't' ? -1 : 1, lim = set === 't' ? 1 : 121;
+    for (var k = n; set === 't' ? k >= lim : k <= lim; k += step) { var im = cache[set + k]; if (ready(im)) return im; }
+    return null;
+  }
+  function drawImg(im, p, alpha) {
+    var mob = mqMobile.matches, nw = im.naturalWidth, nh = im.naturalHeight;
+    // desktop: at the very start the mug sits beside the headline, then slides to the centre
+    var q = mob ? 1 : lin(p, 0, .12), extra = mob ? .04 : .2 * (1 - q);
+    // phones: the vertical clip is shown at screen width (it is shot close), its bottom fading into the page
+    var s = mob ? Math.max(fW / nw, fH * .8 / nh) : Math.max(fW / nw, fH / nh) * (1 + extra), dw = nw * s, dh = nh * s;
+    var dx = (fW - dw) / 2 + (mob ? 0 : (EN ? 1 : -1) * (dw - fW) / 2 * (1 - q) * .95);
+    var dy = mob ? Math.min(56, fH - dh) : (fH - dh) / 2;
+    fx.globalAlpha = alpha;
+    fx.drawImage(im, dx, dy, dw, dh);
+    fx.globalAlpha = 1;
+    if (mob) {
+      var g = fx.createLinearGradient(0, dy + dh - 140, 0, dy + dh);
+      g.addColorStop(0, 'rgba(13,8,5,0)'); g.addColorStop(1, '#0d0805');
+      fx.fillStyle = g; fx.fillRect(0, dy + dh - 140, fW, fH);
+      var g2 = fx.createLinearGradient(0, dy, 0, dy + 60);
+      g2.addColorStop(0, '#0d0805'); g2.addColorStop(1, 'rgba(13,8,5,0)');
+      fx.fillStyle = g2; fx.fillRect(0, 0, fW, dy + 60);
+    }
+  }
+
+  /* steam burst between the glazes */
+  var sc = $('[data-steam]'), sx = sc.getContext('2d'), puffs = [], burst = 0, sW = 0, sH = 0, sdpr = 1, sRaf = 0, sLast = 0;
   var sprite = (function () {
     var c = document.createElement('canvas'); c.width = c.height = 128;
     var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, 'rgba(255,248,240,1)'); g.addColorStop(.45, 'rgba(255,245,235,.45)'); g.addColorStop(1, 'rgba(255,240,230,0)');
     x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c;
   })();
-
-  function Steam(canvas) {
-    var ctx = canvas.getContext('2d'), parts = [], map, W, H, dpr, on = false, last = 0, raf = 0;
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      W = canvas.clientWidth; H = canvas.clientHeight;
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      var n = natural(); map = cover(W, H, n[0], n[1]);
+  function sizeSteam() {
+    sdpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    sW = sc.clientWidth; sH = sc.clientHeight; sc.width = Math.round(sW * sdpr); sc.height = Math.round(sH * sdpr);
+  }
+  function puff() {
+    var u = Math.min(sW, sH);
+    return { x: sW * (.5 + (Math.random() - .5) * .22), y: sH * .46 + (Math.random() - .3) * u * .12,
+      vy: u * (.12 + Math.random() * .14), vx: (Math.random() - .5) * u * .08, t: 0, life: 1.6 + Math.random() * 1.6,
+      r0: u * (.08 + Math.random() * .06), r1: u * (.5 + Math.random() * .45) };
+  }
+  function steamFrame(now) {
+    sRaf = 0;
+    var dt = Math.min(.05, (now - (sLast || now)) / 1000); sLast = now;
+    sx.setTransform(sdpr, 0, 0, sdpr, 0, 0); sx.clearRect(0, 0, sW, sH);
+    var want = Math.round(46 * burst);
+    while (puffs.length < want) puffs.push(puff());
+    for (var i = puffs.length - 1; i >= 0; i--) {
+      var p = puffs[i]; p.t += dt;
+      if (p.t >= p.life) { if (puffs.length > want) puffs.splice(i, 1); else puffs[i] = puff(); continue; }
+      var u = p.t / p.life, r = p.r0 + (p.r1 - p.r0) * Math.sqrt(u);
+      sx.globalAlpha = Math.sin(Math.PI * u) * (mqMobile.matches ? .06 : .1) * Math.min(1, burst * 1.4);
+      sx.drawImage(sprite, p.x + p.vx * p.t - r, p.y - p.vy * p.t - r, r * 2, r * 2);
     }
-    function spawn(age) {
-      var k = map.k, c = map.pt(fx(0.5), 0.375);
-      return { x: c[0] + (Math.random() - .5) * 230 * k, y: c[1] - Math.random() * 10 * k, t: age || 0,
-        life: 3.2 + Math.random() * 2.6, vy: (26 + Math.random() * 22) * k, ph: Math.random() * 6.28,
-        sw: (8 + Math.random() * 16) * k, r0: (26 + Math.random() * 20) * k, r1: (120 + Math.random() * 90) * k };
-    }
-    function frame(now) {
-      raf = 0; if (!on) return;
-      var dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      while (parts.length < 46) parts.push(spawn(Math.random() * 4));
-      for (var i = 0; i < parts.length; i++) {
-        var p = parts[i]; p.t += dt;
-        if (p.t >= p.life) { parts[i] = spawn(); continue; }
-        var u = p.t / p.life, r = p.r0 + (p.r1 - p.r0) * u;
-        var x = p.x + Math.sin(p.t * 1.3 + p.ph) * p.sw * (0.4 + u) + u * u * 40 * map.k;
-        var y = p.y - p.vy * p.t;
-        ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.085 * (1 - u * .4);
-        ctx.drawImage(sprite, x - r, y - r * 1.2, r * 2, r * 2.4);
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    this.size = size;
-    this.run = function (v) {
-      if (reduce) return;
-      on = v; if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
-      if (!on) ctx.clearRect(0, 0, W || 0, H || 0);
-    };
-    size();
+    if ((puffs.length || burst > .01) && !reduce) sRaf = requestAnimationFrame(steamFrame); else sx.clearRect(0, 0, sW, sH);
   }
-  var steams = [];
-  function addSteam(canvas, section) {
-    if (!canvas || reduce) return;
-    var s = new Steam(canvas); steams.push(s);
-    new IntersectionObserver(function (e) { s.run(e[0].isIntersecting); }).observe(section);
-  }
+  function setBurst(v) { burst = v; if (v > .01 && !sRaf && !reduce) { sLast = 0; sRaf = requestAnimationFrame(steamFrame); } }
 
-  /* ---------- nav ---------- */
-  var nav = $('[data-nav]'), bar = $('.cbar');
-
-  /* ---------- hero ---------- */
-  var hero = $('[data-hero]'), scene = $('[data-hero-scene]'), copy = $('[data-hero-copy]'), tag = $('[data-hero-tag]'), cue = $('[data-cue]');
-
-  /* scroll-scrubbed video: frames cut from an AI clip, drawn to a canvas */
-  var FR = { n: 86, w: 1280, h: 732, src: function (i) { return '/concepts/lilach/frames/f' + ('00' + (i + 1)).slice(-3) + '.webp'; } };
-  var fc = $('[data-frames]'), fx2 = fc.getContext('2d'), frames = [], want = 0, drawn = -1, fW = 0, fH = 0, fdpr = 1;
-  function sizeFrames() {
-    fdpr = Math.min(window.devicePixelRatio || 1, 2);
-    fW = fc.clientWidth; fH = fc.clientHeight;
-    fc.width = Math.round(fW * fdpr); fc.height = Math.round(fH * fdpr); drawn = -1;
-  }
-  function drawFrame(p) {
-    var i = Math.round(p * (FR.n - 1)), k = i;
-    while (k > 0 && !(frames[k] && frames[k].complete && frames[k].naturalWidth)) k--;
-    var im = frames[k]; if (!im || !im.naturalWidth) return;
-    // on desktop the mug starts off to the side of the headline, then slides to the centre
-    var q = mqMobile.matches ? 1 : clamp(p / .45), extra = mqMobile.matches ? 0 : .22 * (1 - q);
-    var mob = mqMobile.matches;
-    // phones: the landscape clip sits in the upper part of the screen instead of being cropped to a sliver
-    var s = mob ? Math.max(fW / FR.w, fH * .62 / FR.h) : Math.max(fW / FR.w, fH / FR.h) * (1 + extra), dw = FR.w * s, dh = FR.h * s;
-    var dx = (fW - dw) / 2 + (EN ? 1 : -1) * (dw - fW) / 2 * (1 - q) * .95, dy = mob ? fH * .05 : (fH - dh) / 2;
-    var key = k + ':' + dx.toFixed(1) + ':' + s.toFixed(4);
-    if (key === drawn) return; drawn = key;
-    fx2.setTransform(fdpr, 0, 0, fdpr, 0, 0);
-    if (mob) { fx2.fillStyle = '#0d0805'; fx2.fillRect(0, 0, fW, fH); }
-    fx2.drawImage(im, dx, dy, dw, dh);
-    if (mob) {
-      var g1 = fx2.createLinearGradient(0, dy + dh * .7, 0, dy + dh);
-      g1.addColorStop(0, 'rgba(13,8,5,0)'); g1.addColorStop(1, '#0d0805');
-      fx2.fillStyle = g1; fx2.fillRect(0, dy, fW, dh + 1);
-      var g0 = fx2.createLinearGradient(0, dy, 0, dy + dh * .12);
-      g0.addColorStop(0, '#0d0805'); g0.addColorStop(1, 'rgba(13,8,5,0)');
-      fx2.fillStyle = g0; fx2.fillRect(0, 0, fW, dy + dh * .12);
-    }
-    fc.classList.add('ready');
-  }
-  (function load() {
-    var order = [0]; for (var i = 1; i < FR.n; i++) order.push(i);
-    var next = 0, busy = 0;
-    function pump() {
-      while (busy < 6 && next < order.length) {
-        var idx = order[next++], im = new Image(); busy++;
-        im.decoding = 'async';
-        im.onload = im.onerror = function () { busy--; drawn = -1; drawFrame(progress(hero)); pump(); };
-        im.src = FR.src(idx); frames[idx] = im;
-      }
-    }
-    pump();
-  })();
-
-  function progress(sec) {
-    var r = sec.getBoundingClientRect(), span = r.height - window.innerHeight;
-    return span > 0 ? clamp(-r.top / span) : 0;
-  }
-  function heroFrame() {
-    var p = progress(hero);
-    var e = 1 - Math.pow(1 - p, 2);
-    drawFrame(p);
-    var c = clamp((p - .12) / .26);
-    copy.style.opacity = (1 - c).toFixed(3);
-    copy.style.transform = 'translate3d(0,' + (-60 * c).toFixed(1) + 'px,0)';
-    copy.style.visibility = c >= 1 ? 'hidden' : '';
-    var t = clamp((p - .38) / .2) * (1 - clamp((p - .9) / .1));
-    tag.style.opacity = t.toFixed(3);
-    tag.style.transform = 'translate3d(0,' + (20 * (1 - t)).toFixed(1) + 'px,0)';
-    cue.style.opacity = p > .02 ? 0 : 1;
-  }
-
-  /* ---------- glazes ---------- */
-  var gSec = $('[data-glazes]'), gBg = $('[data-g-bg]'), gName_ = $('[data-g-name]'), gSub = $('[data-g-sub]');
+  /* headline per glaze, cards and the glaze pills */
   var cardsBox = $('[data-cards]'), gSwitch = $('[data-g-switch]');
-  gSec.style.setProperty('--g-count', GLAZES.length);
-  addSteam($('[data-steam-g]'), gSec);
-
-  var bgs = GLAZES.map(function (g, i) {
-    var pic = document.createElement('picture');
-    pic.innerHTML = '<source media="(max-width: 760px)" srcset="' + IMG + g.id + '-m.webp"><img src="' + IMG + g.id + '.webp" width="1920" height="1080" alt="" loading="' + (i ? 'lazy' : 'eager') + '" decoding="async">';
-    gBg.appendChild(pic); return pic.querySelector('img');
-  });
-  var tabs = GLAZES.map(function (g, i) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('role', 'tab'); b.style.setProperty('--c', g.c);
-    b.innerHTML = '<i></i>' + gName(g) + '<span class="bar"><span></span></span>';
-    b.addEventListener('click', function () {
-      var span = gSec.offsetHeight - window.innerHeight;
-      window.scrollTo({ top: gSec.offsetTop + span * (i + .55) / GLAZES.length, behavior: reduce ? 'auto' : 'smooth' });
-    });
-    gSwitch.appendChild(b); return b;
-  });
-
-  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'wire'); svg.setAttribute('aria-hidden', 'true');
-  cardsBox.parentNode.insertBefore(svg, cardsBox);
   var cards = CARDS.map(function (c) {
     var el = document.createElement('div');
     el.className = 'card glass';
     el.innerHTML = '<img alt="" width="64" height="64"><div><span class="n">' + c.n + '</span><h3></h3><p></p></div>';
     cardsBox.appendChild(el);
-    var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.innerHTML = '<path/><circle class="halo" r="6"/><circle r="3.5"/>';
-    svg.appendChild(g);
-    return { d: c, el: el, g: g };
+    return { d: c, el: el };
   });
-
   function placeCards() {
-    var W = gSec.querySelector('.pin').clientWidth, H = window.innerHeight;
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    if (mqMobile.matches) { cards.forEach(function (c) { c.el.style.cssText = ''; }); return; }
-    var n = natural(), map = cover(W, H, n[0], n[1]), dir = EN ? 'ltr' : 'rtl';
+    var dir = EN ? 'ltr' : 'rtl';
     cards.forEach(function (c) {
+      if (mqMobile.matches) { c.el.style.cssText = ''; return; }
       var p = c.d.pos[dir];
       c.el.style.cssText = (p[0] === 'left' ? 'left:' : 'right:') + (p[1] * 100) + '%;top:' + (p[2] * 100) + '%';
-      var r = c.el.getBoundingClientRect(), pr = gSec.querySelector('.pin').getBoundingClientRect();
-      var a = map.pt(fx(c.d.anchor[0]), c.d.anchor[1]);
-      var leftSide = (r.left + r.width / 2 - pr.left) < a[0];
-      var sx = leftSide ? r.right - pr.left : r.left - pr.left, sy = r.top - pr.top + r.height / 2;
-      var mx = (sx + a[0]) / 2;
-      c.g.querySelector('path').setAttribute('d', 'M' + sx + ' ' + sy + ' C' + mx + ' ' + sy + ' ' + mx + ' ' + a[1] + ' ' + a[0] + ' ' + a[1]);
-      c.g.querySelectorAll('circle').forEach(function (ci) { ci.setAttribute('cx', a[0]); ci.setAttribute('cy', a[1]); });
     });
   }
+  var preview = -1, hoverT = 0;
+  var tabs = GLAZES.map(function (g, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.style.setProperty('--c', g.c);
+    b.innerHTML = '<i></i>' + gName(g) + '<span class="bar"><span></span></span>';
+    b.addEventListener('click', function () {
+      preview = -1;
+      var span = stage.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: stage.offsetTop + span * PH[i].hold, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    // hovering a glaze shows it right away; leaving goes back to where the scroll is
+    b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { preview = i; hoverT = performance.now(); render(); } });
+    b.addEventListener('pointerleave', function () { if (preview !== -1) { preview = -1; render(); } });
+    gSwitch.appendChild(b); return b;
+  });
 
   var cur = -1;
   function setGlaze(i) {
     if (i === cur) return;
-    var g = GLAZES[i]; cur = i;
+    var g = GLAZES[i], first = cur === -1; cur = i;
     theme(g);
-    bgs.forEach(function (im, j) { im.classList.toggle('on', j === i); });
     gName_.textContent = gName(g) + '.';
-    gName_.classList.remove('swap'); void gName_.offsetWidth; gName_.classList.add('swap');
+    if (!first) { gName_.classList.remove('swap'); void gName_.offsetWidth; gName_.classList.add('swap'); }
     gSub.textContent = EN ? g.sub.en : g.sub.he;
-    tabs.forEach(function (b, j) { b.setAttribute('aria-selected', j === i ? 'true' : 'false'); b.tabIndex = j === i ? 0 : -1; });
+    tabs.forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
     cards.forEach(function (c) {
-      c.el.classList.remove('in'); c.g.classList.remove('in');
       c.el.querySelector('img').src = IMG + g.id + '-' + c.d.key + '.webp';
       c.el.querySelector('h3').textContent = (EN ? c.d.t.en : c.d.t.he).replace('{g}', gName(g));
       c.el.querySelector('p').textContent = EN ? c.d.p.en : c.d.p.he;
     });
   }
-  function glazeFrame() {
-    var p = progress(gSec), n = GLAZES.length, f = p * n;
-    var i = Math.min(n - 1, Math.floor(f)), sub = f - i;
-    if (i === n - 1) sub = clamp(sub * 1.6);
-    setGlaze(i);
-    var mob = mqMobile.matches, active = Math.min(3, Math.floor((sub - .06) / .2));
-    cards.forEach(function (c, k) {
-      var on = mob ? k === active : sub > .06 + k * .11;
-      c.el.classList.toggle('in', on); c.g.classList.toggle('in', on && !mob);
+
+  function render() {
+    var p = progress(stage), mob = mqMobile.matches;
+    var gi = preview !== -1 ? preview : (p < SWAP ? 0 : 1), ph = PH[gi];
+
+    // video frame for this scroll position (a hover preview shows the other glaze on the shared camera angle)
+    var t = preview !== -1 ? (preview === 0 ? 1 : 0) : lin(p, ph.p0, ph.p1);
+    var n = Math.round(ph.from + (ph.to - ph.from) * t);
+    if (preview !== -1) n = 121;
+    var im = frameFor(ph.set, n), key = (im ? im.src : '') + '|' + (p < .13 ? p.toFixed(3) : 'c') + '|' + fW;
+    if (im && key !== drawnKey) {
+      drawnKey = key;
+      fx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+      if (mob) { fx.fillStyle = '#0d0805'; fx.fillRect(0, 0, fW, fH); }
+      drawImg(im, p, 1);
+      fc.classList.add('ready');
+    }
+
+    setBurst(preview !== -1 ? 0 : bell(p, SWAP, .055));
+    setGlaze(gi);
+
+    // headline lifts away, then the glaze heading and cards come in
+    var c = lin(p, .05, .14);
+    copy.style.opacity = (1 - c).toFixed(3);
+    copy.style.transform = 'translate3d(0,' + (-70 * c).toFixed(1) + 'px,0)';
+    copy.style.visibility = c >= 1 ? 'hidden' : '';
+    shSide.style.opacity = (1 - c).toFixed(3);
+    var gIn = lin(p, .16, .24);
+    gHead.style.opacity = gIn.toFixed(3);
+    gHead.style.transform = 'translate3d(0,' + (30 * (1 - gIn)).toFixed(1) + 'px,0)';
+    shG.style.opacity = gIn.toFixed(3);
+    gFoot.classList.toggle('in', gIn > .5);
+    cue.style.opacity = p > .02 ? 0 : 1;
+
+    var a = ph.cards[0], z = ph.cards[1], span = (z - a);
+    var inBurst = preview === -1 && Math.abs(p - SWAP) < .045;
+    var active = Math.min(3, Math.floor(lin(p, a, a + span * .9) * 4));
+    cards.forEach(function (cd, k) {
+      var on;
+      if (preview !== -1) on = true;
+      else if (inBurst || p < a) on = false;
+      else on = mob ? k === active : p >= a + k * span * .14;
+      cd.el.classList.toggle('in', on);
     });
-    tabs.forEach(function (b, j) { b.querySelector('.bar span').style.width = (clamp(f - j) * 100) + '%'; });
+    tabs.forEach(function (b, j) {
+      var f = preview !== -1 ? (j <= preview ? 1 : 0) : lin(p, PH[j].p0, PH[j].p1);
+      b.querySelector('.bar span').style.width = (f * 100) + '%';
+    });
   }
-  setGlaze(0);
 
   /* ---------- scroll loop ---------- */
-  var ticking = false;
+  var nav = $('[data-nav]'), bar = $('.cbar'), ticking = false;
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(function () {
@@ -333,15 +329,14 @@
       var bh = bar ? bar.offsetHeight : 0;
       nav.style.top = Math.max(0, bh - window.scrollY) + 'px';
       nav.classList.toggle('is-stuck', window.scrollY > bh);
-      heroFrame(); glazeFrame();
+      if (preview !== -1 && performance.now() - hoverT > 300) preview = -1;
+      render();
     });
   }
-  function onResize() { steams.forEach(function (s) { s.size(); }); sizeFrames(); placeCards(); onScroll(); }
+  function onResize() { sizeFrames(); sizeSteam(); placeCards(); drawnKey = ''; onScroll(); }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeCards);
-  window.addEventListener('load', onResize);
-  sizeFrames(); placeCards(); onScroll();
+  sizeFrames(); sizeSteam(); placeCards(); setGlaze(0); render();
 
   /* ---------- reveal ---------- */
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {

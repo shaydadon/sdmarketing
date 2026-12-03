@@ -380,10 +380,16 @@ test.describe('projects', () => {
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
       await expect(page.locator('.cbar')).toContainText(path.startsWith('/en') ? 'fictional business' : 'עסק דמיוני');
       await expect(page.locator('[data-href="back"]')).toHaveAttribute('href', back);
-      await expect(page.locator('[data-g-switch] [role="tab"]')).toHaveCount(2);
-      await page.locator('[data-g-switch] [role="tab"]').nth(1).click();
-      await expect(page.locator('[data-g-switch] [role="tab"]').nth(1)).toHaveAttribute('aria-selected', 'true', { timeout: 5000 });
-      await expect(page.locator('[data-g-bg] img').nth(1)).toHaveClass(/on/);
+      // scrolling through the scene switches the glaze by itself; the pills jump to each one
+      const pills = page.locator('[data-g-switch] button');
+      await expect(pills).toHaveCount(2);
+      await expect(pills.nth(0)).toHaveAttribute('aria-pressed', 'true');
+      await page.evaluate(() => { const s = document.querySelector('[data-stage]'); scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * 0.8); });
+      await expect(pills.nth(1)).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
+      await expect(page.locator('[data-g-name]')).toHaveText(path.startsWith('/en') ? 'Olive.' : 'זית.');
+      await expect(page.locator('[data-frames]')).toHaveClass(/ready/);
+      await pills.nth(0).click();
+      await expect(pills.nth(0)).toHaveAttribute('aria-pressed', 'true', { timeout: 5000 });
       await page.locator('#order').scrollIntoViewIfNeeded();
       await page.locator('[data-o-swatches] button').nth(1).click();
       await page.locator('[data-qty="1"]').click();
