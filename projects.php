@@ -71,6 +71,7 @@ require __DIR__ . '/includes/case-details.php';
 </section>
 <?php endforeach; ?>
 <?php require __DIR__ . '/includes/wa-demo.php'; ?>
+<?php require __DIR__ . '/includes/reels-case.php'; ?>
 </div>
 
 <section class="next" style="padding-top:0">

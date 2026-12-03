@@ -9,6 +9,13 @@ require __DIR__ . '/includes/header.php';
 $o    = e($site['owner']);
 $bt   = e($site['business_type']);
 $bid  = e($site['business_id']);
+// The analytics paragraph follows includes/config.php: it describes the tools only once they are switched on.
+$ck_he = $analytics_on
+    ? '<p>בנוסף, אם אתם מאשרים זאת בהודעת העוגיות, האתר משתמש בכלי סטטיסטיקה: Google Analytics (של Google) ו-Microsoft Clarity (של Microsoft). הם מודדים אילו עמודים נצפים, מאיפה הגעתם ועל אילו כפתורים לחצתם, ו-Clarity מתעד גם תנועות עכבר וגלילה כדי שנבין איך משתמשים באתר. המידע נאסף בלי שם, טלפון או תוכן של טפסים, ומשמש רק לשיפור האתר. בלי הסכמה הכלים האלה לא נטענים, ואפשר לשנות את הבחירה בכל רגע בקישור ״הגדרות עוגיות״ בתחתית העמוד.</p>'
+    : '<p>נכון למועד העדכון, האתר אינו משתמש בעוגיות פרסום או במערכות מעקב וסטטיסטיקה. אם יתווספו כאלה, מדיניות זו תעודכן ונבקש את הסכמתכם במקרים שהדין מחייב.</p>';
+$ck_en = $analytics_on
+    ? '<p>In addition, if you accept them in the cookie notice, the site uses analytics tools: Google Analytics (by Google) and Microsoft Clarity (by Microsoft). They measure which pages are viewed, where visitors come from and which buttons are clicked, and Clarity also records mouse movement and scrolling so we can see how the site is used. They do not collect names, phone numbers or what you type into forms, and the data is used only to improve the site. Without your consent these tools do not load, and you can change your choice at any time with the “Cookie settings” link at the bottom of the page.</p>'
+    : '<p>As of the last update, the site does not use advertising cookies or tracking and analytics tools. If any are added, this policy will be updated and we will ask for your consent where the law requires it.</p>';
 $reg  = ($bt && $bid) ? ", {$bt} מספר {$bid}" : '';   // only once registered (includes/config.php)
 $dom  = e($site['domain']);
 $mail = e($site['email']);
@@ -38,7 +45,7 @@ HTML],
 HTML],
         ['cookies', 'עוגיות (Cookies)', <<<HTML
 <p>האתר משתמש בעוגייה טכנית אחת בלבד (עוגיית Session), שנדרשת כדי שטופס יצירת הקשר יעבוד בצורה מאובטחת. היא נמחקת עם סגירת הדפדפן.</p>
-<p>נכון למועד העדכון, האתר אינו משתמש בעוגיות פרסום או במערכות מעקב וסטטיסטיקה. אם יתווספו כאלה, מדיניות זו תעודכן ונבקש את הסכמתכם במקרים שהדין מחייב.</p>
+{$ck_he}
 HTML],
         ['sharing', 'עם מי המידע משותף', <<<HTML
 <p>אנחנו לא מוכרים ולא משכירים מידע אישי. המידע עשוי לעבור רק לגורמים שנדרשים כדי להפעיל את האתר והשירות:</p>
@@ -102,7 +109,7 @@ HTML],
 HTML],
             ['cookies', 'Cookies', <<<HTML
 <p>The site uses one technical cookie only (a session cookie), which the contact form needs to work securely. It is deleted when you close the browser.</p>
-<p>As of the last update, the site does not use advertising cookies or tracking and analytics tools. If any are added, this policy will be updated and we will ask for your consent where the law requires it.</p>
+{$ck_en}
 HTML],
             ['sharing', 'Who the information is shared with', <<<HTML
 <p>We do not sell or rent personal information. It may only be passed to parties needed to run the site and the service:</p>

@@ -14,6 +14,7 @@ const PAGES = [
   { path: '/terms', name: 'terms' },
   { path: '/privacy', name: 'privacy' },
   { path: '/accessibility', name: 'accessibility' },
+  { path: '/demos', name: 'demos' },
   // English (LTR) versions under /en/
   { path: '/en/', name: 'en-home', en: true },
   { path: '/en/services', name: 'en-services', en: true },
@@ -25,6 +26,7 @@ const PAGES = [
   { path: '/en/terms', name: 'en-terms', en: true },
   { path: '/en/privacy', name: 'en-privacy', en: true },
   { path: '/en/accessibility', name: 'en-accessibility', en: true },
+  { path: '/en/demos', name: 'en-demos', en: true },
 ];
 const EN_PAGES = PAGES.filter((p) => p.en);
 const WA_NUMBER = '972526203423';

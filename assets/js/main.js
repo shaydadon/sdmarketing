@@ -318,4 +318,20 @@
       update();
     }
   }
+
+  // Videos on the "See it in action" page play only while on screen (muted, looping).
+  // With reduced motion they don't autoplay: the poster shows and the controls let people play them.
+  const inview = document.querySelectorAll('video[data-inview-video]');
+  if (inview.length) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+    if (still) inview.forEach((v) => { v.controls = true; });
+    else {
+      const vio = new IntersectionObserver((entries) => entries.forEach((en) => {
+        const v = en.target;
+        if (en.isIntersecting) { v.preload = 'auto'; const p = v.play(); if (p) p.catch(() => { v.controls = true; }); }
+        else v.pause();
+      }), { threshold: 0.5 });
+      inview.forEach((v) => vio.observe(v));
+    }
+  }
 })();

@@ -34,7 +34,7 @@ RewriteCond %{THE_REQUEST} \s/+article\.php\?slug=([a-z0-9-]+)[\s&] [NC]
 RewriteRule ^article\.php$ /articles/%1? [R=301,L]
 
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s/+(services|projects|articles|about|contact|terms|privacy|accessibility)\.php[\s?] [NC]
+RewriteCond %{THE_REQUEST} \s/+(services|demos|projects|articles|about|contact|terms|privacy|accessibility)\.php[\s?] [NC]
 RewriteRule ^[a-z]+\.php$ /%1 [R=301,L]
 
 # English: /en/index.php -> /en/, /en/services.php -> /en/services
@@ -43,7 +43,7 @@ RewriteCond %{THE_REQUEST} \s/+en/index\.php[\s?] [NC]
 RewriteRule ^en/index\.php$ /en/ [R=301,L]
 
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s/+en/(services|projects|articles|about|contact|terms|privacy|accessibility)\.php[\s?] [NC]
+RewriteCond %{THE_REQUEST} \s/+en/(services|demos|projects|articles|about|contact|terms|privacy|accessibility)\.php[\s?] [NC]
 RewriteRule ^en/[a-z]+\.php$ /en/%1 [R=301,L]
 
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
