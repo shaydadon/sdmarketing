@@ -59,6 +59,9 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ /$1 [R=301,L]
 
 # Clean address -> the PHP file that serves it
+# Landing-page concepts: /concepts/avi-plumbing -> concepts/avi-plumbing.html
+RewriteCond %{DOCUMENT_ROOT}/concepts/$1.html -f
+RewriteRule ^concepts/([a-z0-9-]+)$ concepts/$1.html [L]
 RewriteRule ^articles/([a-z0-9-]+)$ article.php?slug=$1 [L,QSA]
 RewriteRule ^en/articles/([a-z0-9-]+)$ en/article.php?slug=$1 [L,QSA]
 RewriteCond %{REQUEST_FILENAME}.php -f

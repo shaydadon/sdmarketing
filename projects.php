@@ -70,6 +70,29 @@ require __DIR__ . '/includes/case-details.php';
   </div>
 </section>
 <?php endforeach; ?>
+<section class="case" id="concept-lilach" data-cat="web" aria-labelledby="case-title-lilach">
+  <div class="wrap">
+    <div class="case-head">
+      <div>
+        <h2 id="case-title-lilach" lang="en">Lilach Ceramics</h2>
+        <div class="tags"><span class="tag acc"><?= tr('קונספט · עסק דמיוני', 'Concept · fictional business') ?></span></div>
+      </div>
+      <div>
+        <p class="desc"><?= tr('דף נחיתה לחנות של מוצר אחד. בגלילה הספל מתקרב, הזיגוג מחליף את הצבע של כל הסצנה, וההזמנה נעשית באותו עמוד. בניתי אותו כקונספט, ולילך קרמיקה היא עסק דמיוני.', 'A landing page for a one-product shop. As you scroll the mug comes closer, the glaze changes the colour of the whole scene, and ordering happens on the same page. I built it as a concept; Lilach Ceramics is a fictional business.') ?></p>
+        <div class="acts">
+          <a class="btn btn-ink" href="<?= e(url('concepts/lilach-ceramics' . (tr('', 'en') === 'en' ? '?lang=en' : ''))) ?>" target="_blank" rel="noopener"><?= tr('לנסות את הדף', 'Try the page') ?><?= icon('external') ?></a>
+          <a class="link" href="<?= e(lurl('services#websites')) ?>"><?= tr('לשירות בניית אתרים וחנויות', 'Websites and online stores') ?> <?= icon('arrow') ?></a>
+        </div>
+      </div>
+    </div>
+    <div class="stage stage-one">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u></u></div>
+        <img src="<?= e(url('assets/img/projects/concepts/lilach-' . tr('he', 'en') . '.webp')) ?>" alt="<?= tr('קונספט דף הנחיתה של לילך קרמיקה: ספל בזיגוג טרקוטה עם כרטיסים שמסבירים את החומר, הזיגוג והידית', 'The Lilach Ceramics landing-page concept: a terracotta-glazed mug with cards explaining the clay, glaze and handle') ?>" width="1600" height="1000" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/includes/wa-demo.php'; ?>
 <?php require __DIR__ . '/includes/reels-case.php'; ?>
 <section class="auto-more" data-cat="automations" aria-labelledby="auto-more-title">

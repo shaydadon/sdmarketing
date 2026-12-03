@@ -355,7 +355,7 @@ test.describe('projects', () => {
     for (const [path, svc] of [['/projects', '/services#websites'], ['/en/projects', '/en/services#websites']]) {
       await page.goto(path);
       await expect(page.locator('[data-filters]')).toHaveCount(0);
-      await expect(page.locator('.case')).toHaveCount(4);
+      await expect(page.locator('.case')).toHaveCount(5);              // 4 case studies + the Lilach concept
       await expect(page.locator('.case .cs')).toHaveCount(4);
       await expect(page.locator('#case-reels .cs li')).toHaveCount(4);   // the article-to-reels automation
       await expect(page.locator('#case-fisha .cs li')).toHaveCount(4);   // includes the Fisha Studio back office
@@ -367,6 +367,34 @@ test.describe('projects', () => {
       await expect(page.locator('#case-excerly .acts a[href="https://shaydadon.github.io/Excerly/"]')).toHaveCount(1);
       await expect(page.locator(`#case-fisha .acts a[href="${svc}"]`)).toHaveCount(1);
       await expect(page.locator('#case-bot .acts a[href*="wa.me"]')).toHaveCount(1);
+    }
+  });
+
+  test('the Lilach Ceramics concept is labelled as fictional and its page works: glazes, cart, checkout note', async ({ page }) => {
+    for (const [path, conceptUrl, back] of [['/projects', '/concepts/lilach-ceramics', '/projects'], ['/en/projects', '/concepts/lilach-ceramics?lang=en', '/en/projects']]) {
+      await page.goto(path);
+      const c = page.locator('#concept-lilach');
+      await expect(c.locator('.tag')).toContainText(path.startsWith('/en') ? 'fictional' : 'דמיוני');
+      await expect(c.locator(`.acts a[href="${conceptUrl}"]`)).toHaveCount(1);
+      await page.goto(conceptUrl);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      await expect(page.locator('.cbar')).toContainText(path.startsWith('/en') ? 'fictional business' : 'עסק דמיוני');
+      await expect(page.locator('[data-href="back"]')).toHaveAttribute('href', back);
+      await expect(page.locator('[data-g-switch] [role="tab"]')).toHaveCount(2);
+      await page.locator('[data-g-switch] [role="tab"]').nth(1).click();
+      await expect(page.locator('[data-g-switch] [role="tab"]').nth(1)).toHaveAttribute('aria-selected', 'true', { timeout: 5000 });
+      await expect(page.locator('[data-g-bg] img').nth(1)).toHaveClass(/on/);
+      await page.locator('#order').scrollIntoViewIfNeeded();
+      await page.locator('[data-o-swatches] button').nth(1).click();
+      await page.locator('[data-qty="1"]').click();
+      await page.locator('[data-add]').click();
+      await expect(page.locator('[data-drawer]')).toBeVisible();
+      await expect(page.locator('[data-cart-total]')).toHaveText('₪296');
+      await expect(page.locator('[data-cart-count]')).toHaveText('2');
+      await page.locator('[data-pay]').click();
+      await expect(page.locator('[data-pay-note] a')).toHaveAttribute('href', path.startsWith('/en') ? '/en/automations#demo-05-abandoned-cart' : '/automations#demo-05-abandoned-cart');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-drawer]')).toBeHidden();
     }
   });
 
@@ -502,7 +530,8 @@ test.describe('english version', () => {
       await page.goto(p.path);
       const hrefs = await page.evaluate(() => [...document.querySelectorAll('main a[href^="/"], header a[href^="/"], footer a[href^="/"]')]
         .filter((a) => !a.closest('.lang-switch, .mn-lang')).map((a) => a.getAttribute('href')));
-      const hebrewLinks = hrefs.filter((h) => !h.startsWith('/en/') && !h.startsWith('/assets/'));
+      // concepts are one HTML page per concept; the English version is ?lang=en
+      const hebrewLinks = hrefs.filter((h) => !h.startsWith('/en/') && !h.startsWith('/assets/') && !(h.startsWith('/concepts/') && h.endsWith('?lang=en')));
       expect(hebrewLinks, `${p.path} links to Hebrew pages`).toEqual([]);
     }
   });

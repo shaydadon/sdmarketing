@@ -52,6 +52,12 @@ if ($get && $uri !== '/' && str_ends_with($uri, '/') && !is_dir($root . $uri)) {
 }
 
 // Clean address -> PHP file
+// Landing-page concepts are plain HTML: /concepts/<name> -> concepts/<name>.html
+if (preg_match('#^/concepts/([a-z0-9-]+)$#', $uri, $m) && is_file("$root/concepts/{$m[1]}.html")) {
+    header('Content-Type: text/html; charset=utf-8');
+    readfile("$root/concepts/{$m[1]}.html");
+    exit;
+}
 if (preg_match('#^/articles/([a-z0-9-]+)$#', $uri, $m)) {
     $_GET['slug'] = $m[1];
     serve('article.php', $root);
