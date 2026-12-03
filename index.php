@@ -36,7 +36,7 @@ require __DIR__ . '/includes/projects-data.php';
         <span class="eyebrow"><?= tr('מה אני בונה', 'What I build') ?></span>
         <h2 class="sec" id="services-title"><?= tr('חמישה שירותים שבנויים לעבוד יחד.', 'Five services built to work together.') ?></h2>
       </div>
-      <a class="btn btn-ink" href="<?= lurl('demos') ?>"><?= tr('לראות 9 אוטומציות בפעולה', 'See 9 automations in action') ?><?= icon('arrow') ?></a>
+      <a class="btn btn-ink" href="<?= lurl('automations') ?>"><?= tr('לראות 9 אוטומציות בפעולה', 'See 9 automations in action') ?><?= icon('arrow') ?></a>
     </div>
 
     <div class="svc-grid">

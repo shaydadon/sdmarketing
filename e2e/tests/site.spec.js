@@ -14,7 +14,7 @@ const PAGES = [
   { path: '/terms', name: 'terms' },
   { path: '/privacy', name: 'privacy' },
   { path: '/accessibility', name: 'accessibility' },
-  { path: '/demos', name: 'demos' },
+  { path: '/automations', name: 'automations' },
   // English (LTR) versions under /en/
   { path: '/en/', name: 'en-home', en: true },
   { path: '/en/services', name: 'en-services', en: true },
@@ -26,7 +26,7 @@ const PAGES = [
   { path: '/en/terms', name: 'en-terms', en: true },
   { path: '/en/privacy', name: 'en-privacy', en: true },
   { path: '/en/accessibility', name: 'en-accessibility', en: true },
-  { path: '/en/demos', name: 'en-demos', en: true },
+  { path: '/en/automations', name: 'en-automations', en: true },
 ];
 const EN_PAGES = PAGES.filter((p) => p.en);
 const WA_NUMBER = '972526203423';
@@ -171,6 +171,9 @@ test.describe('clean URLs', () => {
     ['/accessibility.php', '/accessibility'],
     ['/article.php?slug=landing-page', '/articles/landing-page'],
     ['/services/', '/services'],
+    ['/demos', '/automations'],
+    ['/en/demos', '/en/automations'],
+    ['/automations.php', '/automations'],
   ];
   for (const [from, to] of OLD_TO_NEW) {
     test(`${from} moves permanently to ${to}`, async ({ request }) => {
@@ -688,5 +691,32 @@ test.describe('SEO guide and English articles', () => {
     expect(xml).toContain('<loc>https://sdmarketing.co.il/en/articles/seo-for-small-business</loc>');
     expect(xml).toContain('<loc>https://sdmarketing.co.il/en/articles</loc>');
     expect(xml).toMatch(/<loc>https:\/\/sdmarketing\.co\.il\/articles\/seo-for-small-business<\/loc>[^\n]*hreflang="en" href="https:\/\/sdmarketing\.co\.il\/en\/articles\/seo-for-small-business"/);
+  });
+});
+
+test.describe('automation quiz', () => {
+  test('three answers lead to a suggested demo and a WhatsApp message with the answers', async ({ page }) => {
+    await page.goto('/automations');
+    const quiz = page.locator('#quiz');
+    const next = quiz.locator('[data-quiz-next]');
+    await expect(quiz.locator('.qz-step:visible')).toHaveCount(1);
+    await expect(next).toBeDisabled();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'בעל מקצוע' }).click();
+    await next.click();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'שיחות שלא נענו' }).click();
+    await next.click();
+    await quiz.locator('.qz-step.cur .qz-opt', { hasText: 'לקבוע תורים' }).click();
+    await next.click();
+    await expect(quiz.locator('[data-quiz-result]')).toBeVisible();
+    await expect(quiz.locator('[data-quiz-title]')).toHaveText(/שיחה שלא נענתה/);
+    await expect(quiz.locator('.qz-watch')).toHaveAttribute('href', '#demo-04-plumber');
+    await expect(page.locator('#demo-04-plumber')).toHaveCount(1);
+    const wa = decodeURIComponent(await quiz.locator('[data-quiz-wa]').getAttribute('href'));
+    expect(wa).toContain('https://wa.me/972526203423?text=');
+    expect(wa).toContain('שיחות שלא נענו');
+    expect(wa).toContain('לקבוע תורים ולשלוח תזכורות');
+    await quiz.locator('[data-quiz-restart]').click();
+    await expect(quiz.locator('.qz-step.cur')).toHaveAttribute('data-quiz-step', '1');
+    await expect(next).toBeDisabled();
   });
 });

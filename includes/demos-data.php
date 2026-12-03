@@ -32,8 +32,8 @@ $demo_groups = $is_en ? [
          'flow' => ['After the treatment: thank-you and tips', '3 days later: a Google review request', '6 weeks later: a reminder to rebook'],
          'wa' => 'Hi, I saw the clinic email example on your site and I’d like something similar'],
     ]],
-    ['id' => 'content', 'title' => 'Content that posts itself', 'lead' => 'Built for this site: every new article becomes short videos for social media.', 'items' => [
-        ['id' => '09-social-automation', 'eyebrow' => 'This website', 'title' => 'A new article goes live. The reels post themselves.', 'sub' => '2 reels in Hebrew and English, on Facebook, Instagram and LinkedIn.',
+    ['id' => 'content', 'title' => 'Content that posts itself', 'lead' => 'Every new article becomes short videos for social media.', 'items' => [
+        ['id' => '09-social-automation', 'eyebrow' => 'Websites and blogs', 'title' => 'A new article goes live. The reels post themselves.', 'sub' => '2 reels in Hebrew and English, on Facebook, Instagram and LinkedIn.',
          'flow' => ['Spots the new article on the site', 'Writes 2 reel scripts from the article', 'Renders each reel in Hebrew and English', 'Posts to Facebook, Instagram and LinkedIn'],
          'wa' => 'Hi, I saw the article-to-reels automation on your site and I’d like something similar',
          'more' => ['projects#case-reels', 'How it’s built']],
@@ -67,9 +67,9 @@ $demo_groups = $is_en ? [
          'flow' => ['אחרי הטיפול: מייל תודה וטיפים', '3 ימים אחרי: בקשה לביקורת בגוגל', '6 שבועות אחרי: תזכורת לטיפול הבא'],
          'wa' => 'היי, ראיתי באתר את הדוגמה של המיילים לקליניקה ואשמח למשהו דומה'],
     ]],
-    ['id' => 'content', 'title' => 'תוכן שמתפרסם לבד', 'lead' => 'נבנה לאתר הזה: כל מאמר חדש הופך לסרטונים קצרים לרשתות החברתיות.', 'items' => [
-        ['id' => '09-social-automation', 'eyebrow' => 'האתר הזה', 'title' => 'מאמר חדש עולה לאתר. הרילס מתפרסמים לבד.', 'sub' => '2 רילס בעברית ובאנגלית, בפייסבוק, באינסטגרם ובלינקדאין.',
-         'flow' => ['מזהה את המאמר החדש באתר', 'כותבת 2 תסריטים מתוך המאמר', 'מרנדרת כל רילס בעברית ובאנגלית', 'מפרסמת בפייסבוק, באינסטגרם ובלינקדאין'],
+    ['id' => 'content', 'title' => 'תוכן שמתפרסם לבד', 'lead' => 'כל מאמר חדש הופך לסרטונים קצרים לרשתות החברתיות.', 'items' => [
+        ['id' => '09-social-automation', 'eyebrow' => 'אתרים ובלוגים', 'title' => 'מאמר חדש עולה לאתר. הרילס מתפרסמים לבד.', 'sub' => '2 רילס בעברית ובאנגלית, בפייסבוק, באינסטגרם ובלינקדאין.',
+         'flow' => ['מזהה את המאמר החדש באתר', 'כותב 2 תסריטים מתוך המאמר', 'מרנדר כל רילס בעברית ובאנגלית', 'מפרסם בפייסבוק, באינסטגרם ובלינקדאין'],
          'wa' => 'היי, ראיתי באתר את האוטומציה שהופכת מאמרים לרילס ואשמח למשהו דומה',
          'more' => ['projects#case-reels', 'איך זה בנוי']],
     ]],
