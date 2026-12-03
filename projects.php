@@ -77,7 +77,7 @@ require __DIR__ . '/includes/case-details.php';
     <div class="auto-more-box">
       <div>
         <h2 id="auto-more-title"><?= tr('עוד אוטומציות, בסרטונים קצרים.', 'More automations, in short videos.') ?></h2>
-        <p><?= tr('בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד, ומתחת לכל סרטון מה קורה מאחורי הקלעים.', 'WhatsApp bots, email sequences and content that posts itself, with what happens behind the scenes under each video.') ?></p>
+        <p><?= tr('בוטים לוואטסאפ, רצפי מיילים ותוכן שמתפרסם לבד.', 'WhatsApp bots, email sequences and content that posts itself.') ?></p>
       </div>
       <a class="btn btn-ink" href="<?= lurl('demos') ?>"><?= tr('לכל האוטומציות', 'See all automations') ?><?= icon('arrow') ?></a>
     </div>

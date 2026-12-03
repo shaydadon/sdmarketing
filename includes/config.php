@@ -51,16 +51,16 @@ if ($is_en) {
 }
 
 $nav = $is_en ? [
-    'services' => ['href' => 'services', 'label' => 'Services'],
     'demos'    => ['href' => 'demos',    'label' => 'Automations'],
+    'services' => ['href' => 'services', 'label' => 'Services'],
     'projects' => ['href' => 'projects', 'label' => 'Projects'],
     'articles' => ['href' => 'articles', 'label' => 'Articles'],
     'about'    => ['href' => 'about',    'label' => 'About'],
     'contact'  => ['href' => 'contact',  'label' => 'Contact'],
 ] : [
     // Order by importance; the logo links home, so there is no 'Home' item.
-    'services' => ['href' => 'services', 'label' => 'שירותים'],
     'demos'    => ['href' => 'demos',    'label' => 'אוטומציות'],
+    'services' => ['href' => 'services', 'label' => 'שירותים'],
     'projects' => ['href' => 'projects', 'label' => 'פרויקטים'],
     'articles' => ['href' => 'articles', 'label' => 'מאמרים'],
     'about'    => ['href' => 'about',    'label' => 'אודות'],
