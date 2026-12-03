@@ -16,7 +16,8 @@ new article merged to main
                             audio.js      music bed (audio_bed.py, generated, no licensed tracks) + whoosh/tick/pop,
                                           cut to the beat and mastered to -14 LUFS for Reels/LinkedIn
        4. previews uploaded as the run's "reels" artifact
-       5. publish.js       posts each reel with its caption and the article link
+       5. publish.js       puts the reels on the site (media/social/<run>/) and posts each one through
+                            Windsor.ai with its caption and the article link
                             (optional approval step before this one, see below)
 ```
 
@@ -53,7 +54,20 @@ DRY_RUN=1 node content/social/publish.js /tmp/reels
 
 Repository > Settings > Secrets and variables > Actions.
 
-**Facebook + Instagram: secret `META_PAGE_TOKEN`**
+**Recommended: Windsor.ai, secret `WINDSOR_API_KEY`** (covers all three networks)
+
+The Facebook Page, Instagram account and LinkedIn company page are already connected in Windsor.
+1. windsor.ai > Team management: turn on **write actions** for the team (without it Windsor refuses to post).
+2. Copy the team's API key (windsor.ai > account / API key) and save it as the secret `WINDSOR_API_KEY`.
+
+Windsor needs each video at a public link, so the publish job first uploads the reels to the site with
+the existing `HOSTINGER_API_TOKEN` (the same secret the site deploy uses). Runs from `main` upload to
+sdmarketing.co.il, others to dev.sdmarketing.co.il.
+
+With `WINDSOR_API_KEY` set, the tokens below are not needed. They are the fallback: posting straight
+through each platform's own API.
+
+**Fallback, Facebook + Instagram: secret `META_PAGE_TOKEN`**
 1. developers.facebook.com > My Apps > Create app (type: Business). Development mode is enough
    while you are an admin of the Page.
 2. Tools > Graph API Explorer: pick the app, "Get User Access Token" with
@@ -63,7 +77,7 @@ Repository > Settings > Secrets and variables > Actions.
 4. In the Explorer, with the long-lived token, call `me/accounts`: the `access_token` next to
    SD Marketing is the Page token. It does not expire. Save it as `META_PAGE_TOKEN`.
 
-**LinkedIn: secret `LINKEDIN_TOKEN`**
+**Fallback, LinkedIn: secret `LINKEDIN_TOKEN`**
 1. linkedin.com/developers > Create app, linked to the SDmarketing company page.
 2. Products > request **Community Management API** (LinkedIn reviews this; it can take days).
 3. Once approved: Auth > OAuth 2.0 tools > create a token with `w_organization_social`.
@@ -72,7 +86,7 @@ Repository > Settings > Secrets and variables > Actions.
 **Variables** (defaults are already set in the workflow): `META_PAGE_ID`, `IG_USER_ID`,
 `LINKEDIN_ORG_ID`; optional `META_API_VERSION` (default v23.0), `LINKEDIN_VERSION` (YYYYMM).
 
-A network with no secret is skipped with a warning, so you can start with Facebook and Instagram only.
+A network with neither Windsor nor its own token is skipped with a warning.
 
 **Approval before posting (recommended at first):** Settings > Environments > New environment
 `social` > Required reviewers > add yourself. Each run then renders the reels and waits; you watch

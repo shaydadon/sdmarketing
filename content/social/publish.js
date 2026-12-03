@@ -1,7 +1,11 @@
 // Publishes rendered reels to Facebook (Page reel), Instagram (Reel) and LinkedIn (company page video post).
 //   node content/social/publish.js <dir>     (<dir> holds <lang>-<slug>-<n>.json + .mp4 pairs)
 //
-// Environment (GitHub secrets / variables):
+// Two ways to post, chosen per network:
+// 1. Windsor.ai (preferred): WINDSOR_API_KEY + MEDIA_BASE. The reels must already be online at
+//    MEDIA_BASE/<file>.mp4 (the workflow uploads them to the site first); Windsor posts them through
+//    the Facebook Page, Instagram account and LinkedIn page connected in Windsor.
+// 2. Direct platform APIs with your own tokens (used for a network only when WINDSOR_API_KEY is not set):
 //   META_PAGE_TOKEN   long-lived Page access token (pages_manage_posts, pages_read_engagement,
 //                     publish_video, instagram_basic, instagram_content_publish)
 //   META_PAGE_ID      Facebook Page id                  IG_USER_ID   Instagram professional account id
@@ -20,6 +24,8 @@ const GV = E.META_API_VERSION || 'v23.0';
 const LV = E.LINKEDIN_VERSION || '202610';
 const DRY = E.DRY_RUN === '1' || E.DRY_RUN === 'true';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const WK = E.WINDSOR_API_KEY;
+const MEDIA = (E.MEDIA_BASE || '').replace(/\/$/, '');
 
 async function req(url, opts = {}, what = '') {
   const res = await fetch(url, opts);
@@ -106,10 +112,41 @@ async function linkedin(video, caption, title) {
   return id ? `https://www.linkedin.com/feed/update/${id}` : 'linkedin post created';
 }
 
+// ---- Windsor.ai: POST https://connectors.windsor.ai/{connector}/actions?api_key=... {account, action, params}
+async function windsor(connector, account, action, params) {
+  const u = `https://connectors.windsor.ai/${connector}/actions?api_key=${encodeURIComponent(WK)}`;
+  const { body } = await req(u, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ account, action, params }),
+  }, `windsor ${connector}.${action}`);
+  if (body.error || body.errors) throw new Error(`windsor ${connector}.${action}: ${JSON.stringify(body.error || body.errors).slice(0, 400)}`);
+  return typeof body.result === 'string' ? body.result : JSON.stringify(body.result ?? body);
+}
+const mediaUrl = (video) => `${MEDIA}/${path.basename(video)}`;
+const W = {
+  facebook: (video, caption) => windsor('facebook_organic', E.META_PAGE_ID, 'create_reel', { video_url: mediaUrl(video), description: caption }),
+  instagram: (video, caption) => windsor('instagram', E.IG_USER_ID, 'create_video_post', { video_url: mediaUrl(video), caption: caption.slice(0, 2200), share_to_feed: true }),
+  async linkedin(video, caption, title) {
+    const done = (r) => /publish|urn:li:(ugcPost|share|activity):/i.test(r);
+    const base = { title, commentary: caption.slice(0, 3000) };
+    let r = await windsor('linkedin_organic', E.LINKEDIN_ORG_ID, 'create_video_post', { ...base, video_url: mediaUrl(video) });
+    // LinkedIn may still be processing the video: Windsor then returns a video_urn to publish with later.
+    for (let i = 0; i < 12 && !done(r); i++) {
+      const urn = (r.match(/urn:li:video:[^\s"',.]+/) || [])[0];
+      if (!urn) break;
+      await sleep(30000);
+      r = await windsor('linkedin_organic', E.LINKEDIN_ORG_ID, 'create_video_post', { ...base, video_urn: urn });
+    }
+    if (!done(r)) throw new Error('linkedin: not published yet: ' + r.slice(0, 300));
+    return r;
+  },
+};
+
+const viaWindsor = () => WK && MEDIA;
 const NETWORKS = {
-  facebook: { ready: () => E.META_PAGE_TOKEN && E.META_PAGE_ID, run: facebook },
-  instagram: { ready: () => E.META_PAGE_TOKEN && E.IG_USER_ID, run: instagram },
-  linkedin: { ready: () => E.LINKEDIN_TOKEN && E.LINKEDIN_ORG_ID, run: linkedin },
+  facebook: { ready: () => E.META_PAGE_ID && (viaWindsor() || E.META_PAGE_TOKEN), run: (...a) => (viaWindsor() ? W.facebook : facebook)(...a) },
+  instagram: { ready: () => E.IG_USER_ID && (viaWindsor() || E.META_PAGE_TOKEN), run: (...a) => (viaWindsor() ? W.instagram : instagram)(...a) },
+  linkedin: { ready: () => E.LINKEDIN_ORG_ID && (viaWindsor() || E.LINKEDIN_TOKEN), run: (...a) => (viaWindsor() ? W.linkedin : linkedin)(...a) },
 };
 
 (async () => {
@@ -125,7 +162,7 @@ const NETWORKS = {
       const reel = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       if (!langs.includes(reel.lang)) continue;
       const video = path.join(dir, f.replace(/\.json$/, '.mp4'));
-      if (DRY) { results.push({ network: name, reel: f, url: '(dry run)' }); console.log(`[dry run] ${name} <- ${f}`); continue; }
+      if (DRY) { results.push({ network: name, reel: f, url: '(dry run)' }); console.log(`[dry run] ${name} <- ${f}${viaWindsor() ? ' via Windsor, ' + mediaUrl(video) : ''}`); continue; }
       try {
         const url = await net.run(video, reel.caption, reel.title);
         results.push({ network: name, reel: f, url });
