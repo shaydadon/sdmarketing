@@ -1,0 +1,14 @@
+{
+  "site": "https://sdmarketing.co.il",
+  "reels_per_article": 2,
+  "languages": ["he", "en"],
+  "networks": {
+    "facebook": ["he", "en"],
+    "instagram": ["he", "en"],
+    "linkedin": ["he", "en"]
+  },
+  "hashtags": {
+    "he": "#עסקיםקטנים #שיווקדיגיטלי #אוטומציה",
+    "en": "#smallbusiness #digitalmarketing #automation"
+  }
+}
