@@ -24,7 +24,7 @@ fi
 echo robots.txt >> /tmp/deploy-files.txt               # live: the repo's robots.txt (points to the sitemap)
 echo "Uploading $(wc -l < /tmp/deploy-files.txt) files to $DOMAIN"
 
-creds=$(curl -sS --fail-with-body --retry 3 -X POST "$API/files/upload-urls" "${AUTH[@]}" \
+creds=$(curl -sS --fail-with-body --retry 3 --connect-timeout 15 --max-time 60 -X POST "$API/files/upload-urls" "${AUTH[@]}" \
   -H 'Content-Type: application/json' \
   -d "{\"username\":\"$HOSTINGER_USER\",\"domain\":\"$DOMAIN\"}") \
   || { echo "::error::Could not get an upload URL from Hostinger: $creds"; exit 1; }
@@ -32,13 +32,15 @@ URL=$(jq -r .url <<<"$creds")
 AK=$(jq -r .auth_key <<<"$creds")
 RK=$(jq -r .rest_auth_key <<<"$creds")
 TUS=(-H "X-Auth: $AK" -H "X-Auth-Rest: $RK" -H "Tus-Resumable: 1.0.0")
+# A stalled connection must fail fast and be retried, not hang until the job times out.
+LIMIT=(--connect-timeout 15 --max-time 120)
 
 upload() {
   local f=$1 size c1 c2
   size=$(stat -c%s "$f")
-  c1=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$URL/$f?override=true" "${TUS[@]}" \
+  c1=$(curl -sS "${LIMIT[@]}" -o /dev/null -w '%{http_code}' -X POST "$URL/$f?override=true" "${TUS[@]}" \
        -H "Upload-Length: $size" -H "Upload-Offset: 0")
-  c2=$(curl -sS -o /dev/null -w '%{http_code}' -X PATCH "$URL/$f?override=true" "${TUS[@]}" \
+  c2=$(curl -sS "${LIMIT[@]}" -o /dev/null -w '%{http_code}' -X PATCH "$URL/$f?override=true" "${TUS[@]}" \
        -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: 0" --data-binary "@$f")
   echo "$c1 $c2 $f"
   [ "$c1" = 201 ] && [ "$c2" = 204 ]
@@ -50,8 +52,8 @@ while read -r f; do
 done < /tmp/deploy-files.txt
 [ "$failed" = 0 ] || exit 1
 
-curl -sS -X DELETE "$API/accounts/$HOSTINGER_USER/websites/$DOMAIN/cache/clear" "${AUTH[@]}" || true
+curl -sS "${LIMIT[@]}" -X DELETE "$API/accounts/$HOSTINGER_USER/websites/$DOMAIN/cache/clear" "${AUTH[@]}" || true
 echo
-curl -sS -X DELETE "$API/accounts/$HOSTINGER_USER/websites/$DOMAIN/cdn/purge" "${AUTH[@]}" || true
+curl -sS "${LIMIT[@]}" -X DELETE "$API/accounts/$HOSTINGER_USER/websites/$DOMAIN/cdn/purge" "${AUTH[@]}" || true
 echo
 echo "Uploaded to $DOMAIN"
