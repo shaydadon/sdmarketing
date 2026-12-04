@@ -93,6 +93,29 @@ require __DIR__ . '/includes/case-details.php';
     </div>
   </div>
 </section>
+<section class="case" id="concept-vena" data-cat="web" aria-labelledby="case-title-vena">
+  <div class="wrap">
+    <div class="case-head">
+      <div>
+        <h2 id="case-title-vena" lang="<?= tr('he', 'en') ?>"><?= tr('VENA · מטבחי שיש במידה', 'VENA · Made-to-measure marble kitchens') ?></h2>
+        <div class="tags"><span class="tag acc">Scroll story · Configurator</span></div>
+      </div>
+      <div>
+        <p class="desc"><?= tr('אטלייה לשיש טבעי: המצלמה נסוגה מהווריד אל האי, ובסוף מתכננים את האי שלכם במידה.', 'A natural-marble atelier: the camera pulls back from the vein to the island, then you plan your own island to measure.') ?></p>
+        <div class="acts">
+          <a class="btn btn-ink" href="<?= e(url('concepts/marble-kitchens-v4' . (tr('', 'en') === 'en' ? '?lang=en' : ''))) ?>" target="_blank" rel="noopener"><?= tr('לנסות את הדף', 'Try the page') ?><?= icon('external') ?></a>
+          <a class="link" href="<?= e(lurl('services#websites')) ?>"><?= tr('לשירות בניית אתרים וחנויות', 'Websites and online stores') ?> <?= icon('arrow') ?></a>
+        </div>
+      </div>
+    </div>
+    <div class="stage stage-one">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u></u></div>
+        <img src="<?= e(url('assets/img/projects/concepts/marble-kitchens-v4.webp')) ?>" alt="<?= tr('קונספט דף הנחיתה של VENA: אי מטבח משיש קלקטה עם ברז זהב, ולצדו המסך בטלפון', 'The VENA landing-page concept: a Calacatta marble kitchen island with a brass faucet, beside the phone screen') ?>" width="1600" height="1000" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/includes/wa-demo.php'; ?>
 <?php require __DIR__ . '/includes/reels-case.php'; ?>
 <section class="auto-more" data-cat="automations" aria-labelledby="auto-more-title">
