@@ -355,7 +355,7 @@ test.describe('projects', () => {
     for (const [path, svc] of [['/projects', '/services#websites'], ['/en/projects', '/en/services#websites']]) {
       await page.goto(path);
       await expect(page.locator('[data-filters]')).toHaveCount(0);
-      await expect(page.locator('.case')).toHaveCount(6);              // 4 case studies + the Lilach and VENA concepts
+      await expect(page.locator('.case')).toHaveCount(7);              // 4 case studies + the Lilach and VENA concepts
       await expect(page.locator('.case .cs')).toHaveCount(4);
       await expect(page.locator('#case-reels .cs li')).toHaveCount(4);   // the article-to-reels automation
       await expect(page.locator('#case-fisha .cs li')).toHaveCount(4);   // includes the Fisha Studio back office

@@ -116,6 +116,29 @@ require __DIR__ . '/includes/case-details.php';
     </div>
   </div>
 </section>
+<section class="case" id="concept-vena-v5" data-cat="web" aria-labelledby="case-title-vena-v5">
+  <div class="wrap">
+    <div class="case-head">
+      <div>
+        <h2 id="case-title-vena-v5" lang="<?= tr('he', 'en') ?>"><?= tr('VENA · שיש בצבע מלא', 'VENA · Marble in full colour') ?></h2>
+        <div class="tags"><span class="tag acc">Scroll story · Colour sweep</span></div>
+      </div>
+      <div>
+        <p class="desc"><?= tr('מטבחי שיש שמחליפים צבע תוך כדי גלילה: אמרלד, קובלט, טרקוטה, זעפרן וזהב — ובסוף מתכננים את האי במידה.', 'Marble kitchens that change colour as you scroll: emerald, cobalt, terracotta, saffron and gold, then plan your island to measure.') ?></p>
+        <div class="acts">
+          <a class="btn btn-ink" href="<?= e(url('concepts/marble-kitchens-v5' . (tr('', 'en') === 'en' ? '?lang=en' : ''))) ?>" target="_blank" rel="noopener"><?= tr('לנסות את הדף', 'Try the page') ?><?= icon('external') ?></a>
+          <a class="link" href="<?= e(lurl('services#websites')) ?>"><?= tr('לשירות בניית אתרים וחנויות', 'Websites and online stores') ?> <?= icon('arrow') ?></a>
+        </div>
+      </div>
+    </div>
+    <div class="stage stage-one">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u></u></div>
+        <img src="<?= e(url('assets/img/projects/concepts/marble-kitchens-v5.webp')) ?>" alt="<?= tr('קונספט דף הנחיתה של VENA: אי מטבח משיש אמרלד, ולצדו מסכים בכחול, אדום וזהב', 'The VENA landing-page concept: an emerald marble kitchen island, beside screens in blue, red and gold') ?>" width="1600" height="1000" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+</section>
 <?php require __DIR__ . '/includes/wa-demo.php'; ?>
 <?php require __DIR__ . '/includes/reels-case.php'; ?>
 <section class="auto-more" data-cat="automations" aria-labelledby="auto-more-title">
