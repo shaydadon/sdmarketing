@@ -27,7 +27,7 @@ const bg = (pal, seed = 1, { blobs = 3, ring = true, dots = 14, blur = 70, alpha
   let h = '';
   for (let i = 0; i < blobs; i++) {
     const s = 520 + r() * 420;
-    h += `<i class="bl" data-orbit="${n(90 + r() * 140)},${n(90 + r() * 170)},${(0.25 + r() * 0.35).toFixed(2)},${(0.2 + r() * 0.3).toFixed(2)},${(r() * 6).toFixed(2)},0" style="left:${n(r() * 1080 - s / 2)}px;top:${n(r() * 1920 - s / 2)}px;width:${n(s)}px;height:${n(s)}px;background:${pal[i % pal.length]};opacity:${alpha};filter:blur(${blur}px)"></i>`;
+    h += `<i class="bl" data-orbit="${n(90 + r() * 140)},${n(90 + r() * 170)},${(0.25 + r() * 0.35).toFixed(2)},${(0.2 + r() * 0.3).toFixed(2)},${(r() * 6).toFixed(2)},0" style="left:${n(r() * 1080 - s / 2)}px;top:${n(r() * 1920 - s / 2)}px;width:${n(s)}px;height:${n(s)}px;background:radial-gradient(circle closest-side,${pal[i % pal.length]},${pal[i % pal.length]}00);opacity:${Math.min(1, alpha * 1.6)}"></i>`;
   }
   const c = pal[pal.length - 1];
   if (ring) {
