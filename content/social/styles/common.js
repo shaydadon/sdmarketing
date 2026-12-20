@@ -11,7 +11,11 @@ const at = (a, b, fx = 'fade', d) => `data-in="${a.toFixed(3)}"${b == null ? '' 
 const lines = (text) => text.split('\n').map((l, k) => `<span class="ol" data-read data-keep ${at(k * 1.1, null, k ? 'up' : 'cut')}>${esc(l)}</span>`).join('');
 
 const logo = () => '<span class="logo" dir="ltr"><svg viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg><span><b>SD</b>marketing</span></span>';
-const LOGO_CSS = '.mo{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}.mo>*{position:absolute;display:block}.bl{border-radius:50%}.pt{border-radius:50%;opacity:.5}.rg{fill:none;opacity:.55}:has(>.mo){isolation:isolate}.wp{position:absolute;inset:0;z-index:60;visibility:hidden}.ol{display:block}.logo{display:inline-flex;align-items:center;align-self:flex-start;gap:16px;font:500 46px Heebo,sans-serif;letter-spacing:-.02em}.logo b{font-weight:900}.logo svg{width:46px;height:46px;fill:currentColor}';
+const LOGO_CSS = '.bend,.bhook{background:#0A0A0A!important;color:#fff!important}.bend .u{color:#D9A57A!important}.bend .logo svg{fill:#C8864F}.btag{position:absolute;top:104px;inset-inline-start:72px;z-index:40;background:#0A0A0A;color:#F5F4F0;padding:14px 28px;border-radius:99px;display:flex}.btag .logo{font-size:34px;gap:12px}.btag .logo svg{width:34px;height:34px;fill:#C8864F}.mo{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}.mo>*{position:absolute;display:block}.bl{border-radius:50%}.pt{border-radius:50%;opacity:.5}.rg{fill:none;opacity:.55}:has(>.mo){isolation:isolate}.wp{position:absolute;inset:0;z-index:60;visibility:hidden}.ol{display:block}.logo{display:inline-flex;align-items:center;align-self:flex-start;gap:16px;font:500 46px Heebo,sans-serif;letter-spacing:-.02em}.logo b{font-weight:900}.logo svg{width:46px;height:46px;fill:currentColor}';
+
+/** The site's colours. Every video opens with the brand tag and ends on the same dark screen. */
+const BRAND = ['#C8864F', '#D9A57A', '#3A2A1E'];
+const tag = (a, b) => `<div class="btag" ${at(a, b, 'cut')}>${logo()}</div>`;
 
 /** Deterministic random numbers, so a video looks the same every time it is made. */
 const rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -53,4 +57,4 @@ const ICONS = {   // line icons, 24x24
 };
 const icon = (name, cls = '', attrs = '') => `<svg class="ico ${cls}" ${attrs} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ICONS.check}</svg>`;
 
-module.exports = { esc, read, at, lines, logo, LOGO_CSS, icon, bg, wipe };
+module.exports = { esc, read, at, lines, logo, LOGO_CSS, icon, bg, wipe, BRAND, tag };

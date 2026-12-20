@@ -1,6 +1,6 @@
 // Before and after, on one screen.
 // data: hook, before, after (the two labels), rows[{before, after, icon, icon2}], end, cta
-const { esc, read, at, lines, logo, icon, bg, wipe } = require('./common');
+const { esc, read, at, lines, logo, icon, bg, wipe, BRAND, tag } = require('./common');
 const HOT = ['#FFB199', '#FFE14D', '#2A0E3F'];
 
 module.exports = (d) => {
@@ -30,10 +30,10 @@ module.exports = (d) => {
 .c h2{flex:1;min-width:0;font-weight:900;line-height:1.08;letter-spacing:-.02em}.ico{width:230px;height:230px;flex:none;stroke-width:1.7}
 .bf .ico{transform:rotate(-9deg);opacity:.75}.knob{position:absolute;left:0;right:0;top:888px;height:24px;background:#fff}
 .full{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 72px 120px}.full h1{font-weight:900;line-height:1.05;letter-spacing:-.03em}
-.hk{padding:0 72px 120px;background:linear-gradient(#CFCFD4 900px,#FF6B3D 900px);color:#0b0b0d}.hk h1{background:#fff;padding:54px 48px;border-radius:36px}
+.hk{padding:0 72px 120px;background:linear-gradient(#CFCFD4 900px,#FF6B3D 900px);color:#0b0b0d}.hk h1{color:#0A0A0A;background:#F5F4F0;padding:54px 48px;border-radius:36px}
 .en{background:#2A0E3F;color:#fff}.en .u{color:#FFB199}.u{font-size:50px;font-weight:700;margin-top:56px}.full .logo{margin-top:80px}`,
     body: `${half('bf', d.before, [bg(['#B8B8BF', '#E2E2E6', '#9a9aa3'], 8, { ring: false, dots: 6, alpha: 0.5 }), ...rows.map((r) => line(r.before, r.icon, r.a, r.z, 'side'))])}${half('af', d.after, [bg(HOT, 9, { dots: 16 }), ...rows.map((r) => line(r.after, r.icon2, r.b, r.z, 'pop'))])}<div class="knob"></div>
-<div class="full hk" ${at(0, hookEnd, 'cut')}>${bg(HOT, 10, { alpha: 0.45 })}<h1 data-fit="150,84,900">${lines(d.hook)}</h1></div>
-<div class="full en" ${at(endAt, null, 'rise', 0.5)}>${bg(['#FF6B3D', '#7B5CFF', '#FFB199'], 11)}<h1 data-fit="150,84,800" data-read data-keep ${at(endAt + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(hookEnd - 0.4, '#FF6B3D')}${wipe(endAt - 0.4, '#2A0E3F', '0% 100%')}`,
+<div class="full hk bhook" ${at(0, hookEnd, 'cut')}>${bg(BRAND, 10, { alpha: 0.5 })}${tag(0, hookEnd)}<h1 data-fit="150,84,900">${lines(d.hook)}</h1></div>
+<div class="full en bend" ${at(endAt, null, 'rise', 0.5)}>${bg(BRAND, 11, { alpha: 0.45 })}<h1 data-fit="150,84,800" data-read data-keep ${at(endAt + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(hookEnd - 0.4, '#FF6B3D')}${wipe(endAt - 0.4, '#C8864F', '0% 100%')}`,
   };
 };

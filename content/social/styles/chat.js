@@ -1,6 +1,6 @@
 // A conversation on a phone screen: shows the mechanism working.
 // data: hook, name, messages[{from: customer|bot|note, text, time}], end, cta
-const { esc, read, at, lines, logo, icon, bg, wipe } = require('./common');
+const { esc, read, at, lines, logo, icon, bg, wipe, BRAND, tag } = require('./common');
 const PAL = ['#FF7A59', '#7C6CFF', '#FFC94D'];
 
 module.exports = (d, he) => {
@@ -45,7 +45,7 @@ module.exports = (d, he) => {
 .demo{position:absolute;top:1620px;left:0;right:0;text-align:center;font-size:30px;color:#5d5548}.full .logo{margin-top:80px}`,
     body: `${bg(PAL, 1, { ring: false, dots: 10, alpha: 0.35, blur: 90 })}<div class="wall"></div><div class="hd">${bg(PAL, 2, { blobs: 2, dots: 6, alpha: 0.5 })}<span class="av">${icon('chat')}</span><div><b>${esc(d.name)}</b><small>${he ? 'מענה אוטומטי' : 'Automatic replies'}</small></div></div>
 <div class="log">${rows.map(row).join('')}</div><div class="demo">${he ? 'הדגמה להמחשה' : 'Illustration'}</div>
-<div class="full" ${at(0, chatAt + 0.3, 'cut')}>${bg(PAL, 3)}<h1 data-fit="128,80,900">${lines(d.hook)}</h1></div>
-<div class="full" ${at(endAt, null, 'rise', 0.5)}>${bg(PAL, 4)}<h1 data-fit="120,76,800" data-read data-keep ${at(endAt + 0.4, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(chatAt - 0.2, '#FF7A59')}${wipe(endAt - 0.4, '#7C6CFF', '0% 100%')}`,
+<div class="full bhook" ${at(0, chatAt + 0.3, 'cut')}>${bg(BRAND, 3, { alpha: 0.45 })}${tag(0, chatAt)}<h1 data-fit="128,80,900">${lines(d.hook)}</h1></div>
+<div class="full bend" ${at(endAt, null, 'rise', 0.5)}>${bg(BRAND, 4, { alpha: 0.45 })}<h1 data-fit="120,76,800" data-read data-keep ${at(endAt + 0.4, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(chatAt - 0.2, '#FF7A59')}${wipe(endAt - 0.4, '#C8864F', '0% 100%')}`,
   };
 };

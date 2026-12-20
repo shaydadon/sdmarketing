@@ -1,6 +1,6 @@
 // Poster typography: one short sentence per screen, hard cuts, loud flat colours.
 // data: lines[], end, cta
-const { esc, read, at, logo, bg: layer } = require('./common');
+const { esc, read, at, logo, bg: layer, BRAND, tag } = require('./common');
 
 const COLOURS = [['#1B3BFF', '#FFE14D', '#4a64ff'], ['#FFE14D', '#111', '#ffcf00'], ['#FF5A36', '#111', '#ff7d5f'],
   ['#fff', '#1B3BFF', '#e6eaff'], ['#111', '#FF9AD5', '#2b2b2b'], ['#7B5CFF', '#fff', '#9a82ff']];
@@ -21,9 +21,9 @@ module.exports = (d, he) => {
   events.push({ type: 'whoosh', at: endAt });
 
   const card = (c, i, last) => {
-    const [bg, fg, sh] = COLOURS[i % COLOURS.length];
+    const [bg, fg, sh] = i && !last ? COLOURS[i % COLOURS.length] : ['#0A0A0A', '#D9A57A', '#3A2A1E'];   // opening and ending in the site's colours
     const words = c.text.split(' ').map((w, k) => `<span class="w" data-keep ${at(i ? c.a + 0.07 * k : 0, null, i ? 'slam' : 'cut', 0.22)}>${esc(w)}</span>`).join(' ');
-    return `<section ${at(c.a, c.b, 'cut')} style="background:${bg};color:${fg}" class="al${last ? 0 : i % 3}">${layer([sh, fg, sh], i + 7, { blobs: 1, dots: 12, alpha: 0.45, blur: 40 })}<svg class="sh" viewBox="0 0 1080 1920" fill="${sh}"><g>${SHAPES[i % SHAPES.length]}</g></svg>
+    return `<section ${at(c.a, c.b, 'cut')} style="background:${bg};color:${fg}" class="al${last ? 0 : i % 3}${last ? ' bend' : ''}">${layer(last || !i ? BRAND : [sh, fg, sh], i + 7, { blobs: last || !i ? 2 : 1, dots: 12, alpha: 0.45, blur: last || !i ? 80 : 40 })}${i ? '' : tag(0, c.b)}<svg class="sh" viewBox="0 0 1080 1920" fill="${sh}"><g>${SHAPES[i % SHAPES.length]}</g></svg>
 <h1 data-fit="${last ? '270,120,800' : '380,150,1250'}" data-read>${words}</h1>${last ? `<div class="u" data-read>${esc(d.cta)}</div>${logo()}` : ''}</section>`;
   };
   return {
