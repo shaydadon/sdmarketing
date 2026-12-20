@@ -1,6 +1,6 @@
 // Drawn by hand on a page: a pen writes the steps.
 // data: title, steps[{when, then, icon}] (up to 4), end, cta
-const { esc, read, at, logo, icon } = require('./common');
+const { esc, read, at, logo, icon, bg } = require('./common');
 
 module.exports = (d, he) => {
   const events = [];
@@ -37,9 +37,9 @@ module.exports = (d, he) => {
 .end{position:absolute;inset:0;background:#FBF8EF;display:flex;flex-direction:column;justify-content:center;padding:0 84px 120px}
 .end>*{position:relative}.end .paper{position:absolute}.end h2{font-weight:800;line-height:1.25}
 .u{font-size:48px;font-weight:700;margin-top:60px;color:#B3261E}.end .logo{margin-top:90px}`,
-    body: `<div class="paper"></div><div class="mg"></div>
+    body: `${bg(['#FFE08A', '#F7B8C8', '#1D3A8A'], 5, { blobs: 2, dots: 8, alpha: 0.35, blur: 90 })}<div class="paper" style="opacity:.8"></div><div class="mg"></div>
 <div class="hd"><svg class="hl draw" data-keep ${at(0.3, null, 'cut', 0.6)} viewBox="0 0 100 10" preserveAspectRatio="none" fill="none" stroke="#FFD84A" stroke-width="5"><path d="${he ? 'M99 5C70 3 40 7 1 5' : 'M1 5C40 3 70 7 99 5'}"/></svg><h1 data-fit="104,64,250" data-read data-keep ${at(titleAt, null, 'write', 0.8)}>${esc(d.title)}</h1></div>
 <div class="rows">${steps.map(step).join('')}</div>
-<div class="end" ${at(endAt, null, 'rise', 0.5)}><div class="paper"></div><h2 data-fit="124,70,560" data-read data-keep ${at(endAt + 0.4, null, 'write', 0.9)}>${esc(d.end)}</h2><div class="u" data-read data-keep ${at(endAt + 1.2, null, 'fade')}>${esc(d.cta)}</div>${logo()}</div>`,
+<div class="end" ${at(endAt, null, 'rise', 0.5)}>${bg(['#FFE08A', '#F7B8C8', '#1D3A8A'], 6, { alpha: 0.4, blur: 80 })}<div class="paper" style="opacity:.7"></div><h2 data-fit="124,70,560" data-read data-keep ${at(endAt + 0.4, null, 'write', 0.9)}>${esc(d.end)}</h2><div class="u" data-read data-keep ${at(endAt + 1.2, null, 'fade')}>${esc(d.cta)}</div>${logo()}</div>`,
   };
 };

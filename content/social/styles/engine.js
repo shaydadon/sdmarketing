@@ -18,7 +18,7 @@
     rise: (p) => ({ clipPath: `inset(${100 * (1 - io(p))}% 0 0 0)` }),
     cut: () => ({}),
   };
-  let els = [], paths = [];
+  let els = [], paths = [], orbits = [], drifts = [], wipes = [];
 
   window.init = () => {
     document.querySelectorAll('[data-fit]').forEach((el) => {
@@ -32,6 +32,9 @@
     els = [...document.querySelectorAll('[data-in]')].map((el) => ({
       el, a: +el.dataset.in, b: el.dataset.out ? +el.dataset.out : 1e9, fx: FX[el.dataset.fx || 'fade'], d: +(el.dataset.d || 0.45),
     }));
+    orbits = [...document.querySelectorAll('[data-orbit]')].map((el) => ({ el, o: el.dataset.orbit.split(',').map(Number) }));
+    drifts = [...document.querySelectorAll('[data-drift]')].map((el) => ({ el, o: el.dataset.drift.split(',').map(Number), top: parseFloat(el.style.top) }));
+    wipes = [...document.querySelectorAll('[data-wipe]')].map((el) => ({ el, o: el.dataset.wipe.split(',').map(Number), from: el.dataset.from }));
     paths = [...document.querySelectorAll('[data-path]')].map((el) => ({
       el,
       keys: JSON.parse(el.dataset.path).map(([t, sel, dx = 0, dy = 0]) => {
@@ -64,6 +67,18 @@
       const p = keys[Math.max(0, k - 1)], q = keys[Math.min(keys.length - 1, k)];
       const e = q[0] > p[0] ? io(clamp((t - p[0]) / (q[0] - p[0]))) : 1;
       el.style.transform = `translate(${p[1] + (q[1] - p[1]) * e}px,${p[2] + (q[2] - p[2]) * e}px)`;
+    }
+    for (const { el, o: [ax, ay, fx, fy, ph, rot] } of orbits) {     // background shapes keep moving
+      el.style.transform = `translate(${ax * Math.sin(fx * t + ph)}px,${ay * Math.cos(fy * t + ph)}px) rotate(${rot * t}deg)`;
+    }
+    for (const { el, o: [speed, amp, ph], top } of drifts) {         // dots rise and come back from the bottom
+      const y = ((((top - speed * t) % 2200) + 2200) % 2200) - 140;
+      el.style.transform = `translate(${amp * Math.sin(t * 0.8 + ph)}px,${y - top}px)`;
+    }
+    for (const { el, o: [a, d], from } of wipes) {
+      const p = (t - a) / d;
+      el.style.visibility = p > 0 && p < 1 ? '' : 'hidden';
+      if (p > 0 && p < 1) el.style.clipPath = p < 0.5 ? `circle(${io(p * 2) * 150}% at ${from})` : (RTL ? `inset(0 ${io((p - 0.5) * 2) * 100}% 0 0)` : `inset(0 0 0 ${io((p - 0.5) * 2) * 100}%)`);
     }
     if (window.extra) window.extra(t);
   };

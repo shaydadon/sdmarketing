@@ -1,6 +1,7 @@
 // Before and after, on one screen.
 // data: hook, before, after (the two labels), rows[{before, after, icon, icon2}], end, cta
-const { esc, read, at, lines, logo, icon } = require('./common');
+const { esc, read, at, lines, logo, icon, bg, wipe } = require('./common');
+const HOT = ['#FFB199', '#FFE14D', '#2A0E3F'];
 
 module.exports = (d) => {
   const events = [];
@@ -23,16 +24,16 @@ module.exports = (d) => {
     family: 'Rubik',
     total: endAt + read(d.end, d.cta) + 1,
     events,
-    css: `.h{position:absolute;left:0;right:0;overflow:hidden}.bf{top:0;height:900px;background:#CFCFD4;color:#3b3b42}.af{top:900px;bottom:0;background:#0FBF7F;color:#05291b}
-.lb{position:absolute;font-size:46px;font-weight:700;padding:12px 34px;border-radius:99px;inset-inline-start:72px;color:#fff}.bf .lb{top:216px;background:#3b3b42}.af .lb{top:64px;background:#05291b}
+    css: `.h{position:absolute;left:0;right:0;overflow:hidden}.bf{top:0;height:900px;background:#CFCFD4;color:#3b3b42}.af{top:900px;bottom:0;background:#FF6B3D;color:#2A0E3F}
+.lb{position:absolute;font-size:46px;font-weight:700;padding:12px 34px;border-radius:99px;inset-inline-start:72px;color:#fff}.bf .lb{top:216px;background:#3b3b42}.af .lb{top:64px;background:#2A0E3F}
 .c{position:absolute;left:72px;right:72px;height:440px;display:flex;gap:44px;align-items:center}.bf .c{top:350px}.af .c{top:190px}
 .c h2{flex:1;min-width:0;font-weight:900;line-height:1.08;letter-spacing:-.02em}.ico{width:230px;height:230px;flex:none;stroke-width:1.7}
 .bf .ico{transform:rotate(-9deg);opacity:.75}.knob{position:absolute;left:0;right:0;top:888px;height:24px;background:#fff}
 .full{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 72px 120px}.full h1{font-weight:900;line-height:1.05;letter-spacing:-.03em}
-.hk{padding:0 72px 120px;background:linear-gradient(#CFCFD4 900px,#0FBF7F 900px);color:#0b0b0d}.hk h1{background:#fff;padding:54px 48px;border-radius:36px}
-.en{background:#0FBF7F;color:#05291b}.u{font-size:50px;font-weight:700;margin-top:56px}.full .logo{margin-top:80px}`,
-    body: `${half('bf', d.before, rows.map((r) => line(r.before, r.icon, r.a, r.z, 'side')))}${half('af', d.after, rows.map((r) => line(r.after, r.icon2, r.b, r.z, 'pop')))}<div class="knob"></div>
-<div class="full hk" ${at(0, hookEnd, 'cut')}><h1 data-fit="150,84,900">${lines(d.hook)}</h1></div>
-<div class="full en" ${at(endAt, null, 'rise', 0.5)}><h1 data-fit="150,84,800" data-read data-keep ${at(endAt + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>`,
+.hk{padding:0 72px 120px;background:linear-gradient(#CFCFD4 900px,#FF6B3D 900px);color:#0b0b0d}.hk h1{background:#fff;padding:54px 48px;border-radius:36px}
+.en{background:#2A0E3F;color:#fff}.en .u{color:#FFB199}.u{font-size:50px;font-weight:700;margin-top:56px}.full .logo{margin-top:80px}`,
+    body: `${half('bf', d.before, [bg(['#B8B8BF', '#E2E2E6', '#9a9aa3'], 8, { ring: false, dots: 6, alpha: 0.5 }), ...rows.map((r) => line(r.before, r.icon, r.a, r.z, 'side'))])}${half('af', d.after, [bg(HOT, 9, { dots: 16 }), ...rows.map((r) => line(r.after, r.icon2, r.b, r.z, 'pop'))])}<div class="knob"></div>
+<div class="full hk" ${at(0, hookEnd, 'cut')}>${bg(HOT, 10, { alpha: 0.45 })}<h1 data-fit="150,84,900">${lines(d.hook)}</h1></div>
+<div class="full en" ${at(endAt, null, 'rise', 0.5)}>${bg(['#FF6B3D', '#7B5CFF', '#FFB199'], 11)}<h1 data-fit="150,84,800" data-read data-keep ${at(endAt + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(endAt + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(hookEnd - 0.4, '#FF6B3D')}${wipe(endAt - 0.4, '#2A0E3F', '0% 100%')}`,
   };
 };
