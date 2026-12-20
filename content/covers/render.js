@@ -9,7 +9,11 @@ const fs = require('fs');
 const base = process.argv[2] || 'http://localhost:8811/';
 // [slug, lang]: Hebrew covers go to assets/img/articles/, English ones to assets/img/articles/en/.
 // Pass slugs after the base URL to render only those: node render.js http://localhost:8811/ seo-for-small-business
-const all = [...['whatsapp-chatbot', 'stop-losing-leads', 'small-business-automations', 'pwa-vs-app-store', 'landing-page', 'conversion-tracking', 'seo-for-small-business'].map((s) => [s, 'he']), ...['whatsapp-chatbot', 'stop-losing-leads', 'small-business-automations', 'pwa-vs-app-store', 'landing-page', 'conversion-tracking', 'seo-for-small-business'].map((s) => [s, 'en'])];
+// The list comes from the articles themselves, so a new article gets its covers without editing this file.
+const slugs = (dir) => fs.readdirSync(dir).filter((f) => /^\d\d-.*\.md$/.test(f) && !f.startsWith('00-')).sort()
+  .map((f) => (fs.readFileSync(path.join(dir, f), 'utf8').match(/^slug:\s*(\S+)/m) || [])[1]).filter(Boolean);
+const src = path.join(__dirname, '..', 'articles');
+const all = [...slugs(src).map((s) => [s, 'he']), ...slugs(path.join(src, 'en')).map((s) => [s, 'en'])];
 const only = process.argv.slice(3);
 const jobs = only.length ? all.filter(([s]) => only.includes(s)) : all;
 const outDir = path.join(__dirname, '..', '..', 'assets', 'img', 'articles');

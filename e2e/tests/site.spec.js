@@ -1,6 +1,15 @@
 // @ts-check
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const fs = require('fs');
+const path = require('path');
+
+// The topic of every Hebrew article, read from its Markdown file, so a new article needs no change here.
+const ARTICLES_DIR = path.join(__dirname, '..', '..', 'content', 'articles');
+const ARTICLE_TOPICS = fs.readdirSync(ARTICLES_DIR)
+  .filter((f) => /^\d\d-.*\.md$/.test(f) && !f.startsWith('00-'))
+  .map((f) => (fs.readFileSync(path.join(ARTICLES_DIR, f), 'utf8').match(/^topic:\s*(\S+)/m) || [])[1]);
+const articlesIn = (topic) => ARTICLE_TOPICS.filter((t) => t === topic).length;
 
 const PAGES = [
   { path: '/', name: 'home' },
@@ -46,6 +55,8 @@ function watchErrors(page) {
 async function revealAll(page) {
   await page.evaluate(async () => {
     document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in'));
+    // .rv sections fade in too: show them at once, or checks can measure half-transparent text
+    document.querySelectorAll('.rv').forEach((el) => { el.style.transition = 'none'; el.classList.add('in'); });
     // lazy images only load when scrolled into view; load them now so checks and screenshots see them
     const lazy = [...document.querySelectorAll('img[loading="lazy"]')];
     lazy.forEach((img) => { img.loading = 'eager'; });
@@ -226,7 +237,7 @@ test.describe('articles', () => {
   test('the list links to every article, and each article has its FAQ and structured data', async ({ page }) => {
     await page.goto('/articles');
     const cards = page.locator('.post-card a');
-    await expect(cards).toHaveCount(7);
+    await expect(cards).toHaveCount(ARTICLE_TOPICS.length);
     const hrefs = await cards.evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     for (const href of hrefs) {
       const res = await page.goto(href);
@@ -253,15 +264,15 @@ test.describe('articles', () => {
   test('topic filters show only that topic, and each article names its author and date', async ({ page }) => {
     await page.goto('/articles');
     const visible = page.locator('.post-card:visible');
-    await expect(visible).toHaveCount(7);
+    await expect(visible).toHaveCount(ARTICLE_TOPICS.length);
     await page.getByRole('button', { name: /קידום אורגני/ }).click();
-    await expect(visible).toHaveCount(1);
+    await expect(visible).toHaveCount(articlesIn('seo'));
     await page.getByRole('button', { name: /אפליקציות/ }).click();
-    await expect(visible).toHaveCount(1);
+    await expect(visible).toHaveCount(articlesIn('pwa'));
     await page.getByRole('button', { name: /אוטומציות/ }).click();
-    await expect(visible).toHaveCount(3);
+    await expect(visible).toHaveCount(articlesIn('automations'));
     await page.getByRole('button', { name: /הכל/ }).click();
-    await expect(visible).toHaveCount(7);
+    await expect(visible).toHaveCount(ARTICLE_TOPICS.length);
 
     await page.goto('/articles/landing-page');
     await expect(page.locator('.byline')).toContainText('שי דדון');
@@ -651,7 +662,7 @@ test.describe('SEO guide and English articles', () => {
   test('every Hebrew article has an English twin, linked both ways by hreflang', async ({ page, request }) => {
     await page.goto('/articles');
     const slugs = await page.locator('.post-card a').evaluateAll((as) => as.map((a) => a.getAttribute('href').split('/').pop()));
-    expect(slugs.length).toBe(7);
+    expect(slugs.length).toBe(ARTICLE_TOPICS.length);
     for (const slug of slugs) {
       expect((await request.get(`/en/articles/${slug}`)).status()).toBe(200);
       await page.goto(`/en/articles/${slug}`);
