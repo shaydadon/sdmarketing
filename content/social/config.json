@@ -3,9 +3,9 @@
   "reels_per_article": 2,
   "languages": ["he", "en"],
   "networks": {
-    "facebook": ["he", "en"],
-    "instagram": ["he", "en"],
-    "linkedin": ["he", "en"]
+    "facebook": ["he"],
+    "instagram": ["he"],
+    "linkedin": ["en"]
   },
   "hashtags": {
     "he": "#עסקיםקטנים #שיווקדיגיטלי #אוטומציה",
