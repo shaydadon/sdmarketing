@@ -140,6 +140,29 @@ function card(string $ic, string $title, string $sub, string $cls = '', string $
   </div>
   <span class="chip" style="<?= $en ? 'left:760px' : 'left:170px' ?>;top:400px"><span class="ic"><?= icon('check') ?></span>Core Web Vitals</span>
   <span class="demo" style="<?= $en ? 'left:740px' : 'left:150px' ?>;top:470px"><?= $en ? 'Illustration' : 'הדגמה להמחשה' ?></span>
+<?php else:
+    // Any other article: its own title and topic, read from its Markdown file, so nothing is invented.
+    $meta = [];
+    $h1 = '';
+    foreach (glob(__DIR__ . '/../articles/' . ($en ? 'en/' : '') . '[0-9][0-9]-*.md') as $file) {
+        $raw = file_get_contents($file);
+        if (preg_match('/^slug:\s*' . preg_quote($slug, '/') . '\s*$/m', $raw)) {
+            preg_match_all('/^(\w+):\s*(.+)$/m', explode('---', $raw, 3)[1], $m, PREG_SET_ORDER);
+            foreach ($m as $row) { $meta[$row[1]] = trim($row[2]); }
+            if (preg_match('/^# (.+)$/m', $raw, $t)) { $h1 = trim($t[1]); }
+            break;
+        }
+    }
+    if ($h1 === '') { exit('No article with slug ' . htmlspecialchars($slug)); }
+    $topics = ['seo' => ['SEO', 'search'], 'automations' => ['AUTOMATIONS', 'flow'], 'websites' => ['WEBSITES', 'browser'], 'pwa' => ['PWA', 'phone'], 'campaigns' => ['CAMPAIGNS', 'chart']];
+    [$tag, $ic] = $topics[$meta['topic'] ?? ''] ?? ['SDMARKETING', 'check'];
+    $size = mb_strlen($h1) > 60 ? 50 : 60;
+?>
+  <span class="tag"><?= $tag ?></span>
+  <div style="position:absolute;inset-inline-start:44px;top:100px;width:760px;height:420px;display:flex;align-items:center">
+    <h1 style="color:#fff;font-weight:800;font-size:<?= $size ?>px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance"><?= htmlspecialchars($h1) ?></h1>
+  </div>
+  <div class="node hot" style="inset-inline-end:90px;top:205px;width:220px;height:220px;border-radius:40px"><span class="ic" style="width:120px;height:120px;border-radius:32px;padding:28px"><?= icon($ic) ?></span></div>
 <?php endif; ?>
 </div>
 </body>

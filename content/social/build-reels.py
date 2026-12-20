@@ -5,13 +5,16 @@
 
 For every article it writes <out-dir>/<lang>-<slug>-<n>.json, one per reel (content/social/config.json
 sets how many), each holding the scenes the renderer draws and the caption each network posts.
-Everything comes from the article itself (title, meta description, ## headings, FAQ, cover image),
-so a reel never says anything the article does not. Front matter `social: off` skips an article.
+An article with content/social/scripts/<slug>.json gets the reels written there, each in its own look
+(content/social/styles/). Without one, everything comes from the article itself (title, meta description,
+## headings, FAQ, cover image), so a reel never says anything the article does not. Front matter `social: off` skips an article.
 """
-import json, os, re, sys
+import glob, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CFG = json.load(open(os.path.join(ROOT, 'content', 'social', 'config.json'), encoding='utf-8'))
+STYLES = ('chat', 'type', 'notebook', 'split', 'screen')
+SCRIPTS = os.path.join(ROOT, 'content', 'social', 'scripts')
 SITE = CFG.get('site', 'https://sdmarketing.co.il').rstrip('/')
 
 TOPICS = {
@@ -98,6 +101,38 @@ def hook_title(title):
     return esc(title)
 
 
+def script_for(slug):
+    path = os.path.join(SCRIPTS, slug + '.json')
+    return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
+
+
+def previous_styles(path):
+    """Styles used by the article numbered just before this one."""
+    files = sorted(f for f in glob.glob(os.path.join(ROOT, 'content', 'articles', '[0-9][0-9]-*.md'))
+                   if not os.path.basename(f).startswith('00-') and os.path.basename(f)[:2] < os.path.basename(path)[:2])
+    script = script_for(parse(files[-1])[1]['slug']) if files else None
+    return {r.get('style') for r in script['he']} if script else set()
+
+
+def check_script(slug, script, before):
+    """Problems that stop a script from being used."""
+    bad = []
+    styles = {l: [r.get('style') for r in script.get(l, [])] for l in ('he', 'en')}
+    if not styles['he'] or styles['he'] != styles['en']:
+        bad.append('Hebrew and English need the same styles in the same order')
+    if len(set(styles['he'])) < len(styles['he']):
+        bad.append('a style appears twice')
+    for s in styles['he'] + styles['en']:
+        if s not in STYLES:
+            bad.append(f'unknown style {s}')
+    if set(styles['he']) & before:
+        bad.append(f"the article before this one already used {', '.join(sorted(set(styles['he']) & before))}")
+    if any(not r.get('caption', '').strip() for l in ('he', 'en') for r in script.get(l, [])):
+        bad.append('a caption is missing')
+    if bad:
+        sys.exit(f'content/social/scripts/{slug}.json:\n- ' + '\n- '.join(bad))
+
+
 def reels_for(path):
     lang, meta, title, heads, faq = parse(path)
     if meta.get('social', '').lower() in ('off', 'no', 'false') or lang not in CFG.get('languages', ['he', 'en']):
@@ -112,6 +147,13 @@ def reels_for(path):
     cta = {'eyebrow': t['cta_eyebrow'], 'title': t['cta_title'], 'url': SITE.replace('https://', ''),
            'cover': cover if os.path.exists(cover) else None}
     base = {'lang': lang, 'slug': slug, 'url': url, 'title': title}
+
+    script = script_for(slug)
+    if script:
+        check_script(slug, script, previous_styles(path))
+        return [dict(base, n=i + 1, style=r['style'], script={k: v for k, v in r.items() if k not in ('style', 'caption')},
+                     caption=f"{r['caption']}\n\n{t['more']}: {url}" + (f"\n\n{tags}" if tags else ''))
+                for i, r in enumerate(script[lang])]
 
     # Reel 1: the article's main points (its ## headings)
     points = heads[:4]

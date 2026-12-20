@@ -14,9 +14,10 @@
 //   META_API_VERSION  default v23.0       LINKEDIN_VERSION  default 202610 (YYYYMM)
 //   DRY_RUN=1         print what would be posted, post nothing
 // A network whose credentials are missing is skipped with a warning. Which languages go to which
-// network is set in content/social/config.json ("networks").
+// network is set in content/social/config.json ("networks"). Nothing is posted twice: see ledger.js.
 const fs = require('fs');
 const path = require('path');
+const ledger = require('./ledger.js');
 
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const E = process.env;
@@ -32,7 +33,7 @@ async function req(url, opts = {}, what = '') {
   const text = await res.text();
   let body;
   try { body = text ? JSON.parse(text) : {}; } catch { body = { raw: text }; }
-  if (!res.ok) throw new Error(`${what} ${res.status}: ${text.slice(0, 400)}`);
+  if (!res.ok) throw Object.assign(new Error(`${what} ${res.status}: ${text.slice(0, 400)}`), { status: res.status });
   return { body, headers: res.headers };
 }
 const graph = (p, params, method = 'POST') => {
@@ -154,6 +155,7 @@ const NETWORKS = {
   const reels = fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'results.json').sort();
   const results = [];
   let failed = 0;
+  const posted = DRY ? null : await ledger.open();          // no list, no posting
   for (const [name, net] of Object.entries(NETWORKS)) {
     const langs = (CFG.networks || {})[name] || [];
     if (!langs.length) continue;
@@ -163,12 +165,28 @@ const NETWORKS = {
       if (!langs.includes(reel.lang)) continue;
       const video = path.join(dir, f.replace(/\.json$/, '.mp4'));
       if (DRY) { results.push({ network: name, reel: f, url: '(dry run)' }); console.log(`[dry run] ${name} <- ${f}${viaWindsor() ? ' via Windsor, ' + mediaUrl(video) : ''}`); continue; }
+      const key = ledger.keyOf(name, reel);
+      const before = posted.get(key);
+      if (before && before.status === 'posted') {
+        results.push({ network: name, reel: f, url: `already posted ${before.url || ''}`.trim() });
+        console.log(`${name} <- ${f}: already posted, skipped`);
+        continue;
+      }
+      if (before && before.status === 'sending') {
+        results.push({ network: name, reel: f, url: '⚠️ may already be online, not sent again' });
+        console.log(`::warning::${name} <- ${f}: may already be online, so it was not sent again. Check the network; if it is not there, delete "${key}" from posted.json on the social-log branch and run again.`);
+        continue;
+      }
+      await posted.set(key, 'sending');                     // first on the list, then on the network
       try {
         const url = await net.run(video, reel.caption, reel.title);
         results.push({ network: name, reel: f, url });
         console.log(`${name} <- ${f}: ${url}`);
+        await posted.set(key, 'posted', url).catch((e) => { failed++; console.log(`::error::${key} was posted but not marked: ${e.message}`); });
       } catch (e) {
         failed++;
+        // Only a clear refusal may be tried again. After a timeout or a server error the post may be online.
+        if (e.status >= 400 && e.status < 500 && e.status !== 408) await posted.set(key, 'failed');
         results.push({ network: name, reel: f, error: String(e.message || e) });
         console.log(`::error::${name} <- ${f}: ${e.message || e}`);
       }

@@ -11,7 +11,7 @@ English articles live in content/articles/en/NN-*.md and build into includes/en/
 (FAQ heading "Frequently asked questions", links go to /en/...). An English article with the same
 slug as a Hebrew one is its translation: both get hreflang alternates and the language switcher links them.
 """
-import glob, html, json, os, re
+import glob, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'content', 'articles')
@@ -173,8 +173,33 @@ def write_data(out, arts):
     print(f'wrote {out}: {len(arts)} articles: ' + ', '.join(a["slug"] for a in arts))
 
 
+def check_articles(files):
+    """Stop the build when an article repeats another one, or exists in only one language."""
+    problems, slugs = [], {}
+    for lang, paths in files.items():
+        seen = {}
+        slugs[lang] = set()
+        for path in paths:
+            meta = front_matter(open(path, encoding='utf-8').read().split('---', 2)[1])
+            name = os.path.relpath(path, ROOT)
+            slugs[lang].add(meta['slug'])
+            for key in ('slug', 'title', 'primary_keyword'):
+                value = ' '.join(meta.get(key, '').lower().split())
+                if not value:
+                    problems.append(f'{name}: {key} is missing')
+                elif (key, value) in seen:
+                    problems.append(f'{name}: same {key} as {seen[(key, value)]}')
+                else:
+                    seen[(key, value)] = name
+    for slug in sorted(slugs['he'] ^ slugs['en']):
+        problems.append(f"{slug}: only in {'Hebrew' if slug in slugs['he'] else 'English'}, both languages are required")
+    if problems:
+        sys.exit('Articles not built:\n- ' + '\n- '.join(problems))
+
+
 def main():
     files = {l: article_files(c['src']) for l, c in LANGS.items()}
+    check_articles(files)
     slug_sets = {l: {front_matter(open(f, encoding='utf-8').read().split('---', 2)[1])['slug'] for f in fs} for l, fs in files.items()}
     all_arts = {}
     for l, c in LANGS.items():
@@ -186,7 +211,7 @@ def main():
     import datetime
     today = datetime.date.today().isoformat()
     site = 'https://sdmarketing.co.il/'
-    pages = ['', 'services', 'projects', 'articles', 'about', 'contact', 'terms', 'privacy', 'accessibility']
+    pages = ['', 'services', 'automations', 'projects', 'articles', 'about', 'contact', 'terms', 'privacy', 'accessibility']
     # Pages that also exist in English under /en/ (en/<page>.php). Each pair lists both languages as alternates.
     english = [p for p in pages if os.path.exists(os.path.join(ROOT, 'en', (p or 'index') + '.php'))]
     newest = max((a['updated'] or a['published'] or today) for a in arts)
