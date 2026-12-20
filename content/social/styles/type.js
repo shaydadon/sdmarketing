@@ -1,9 +1,9 @@
 // Poster typography: one short sentence per screen, hard cuts, loud flat colours.
 // data: lines[], end, cta
-const { esc, read, at, logo } = require('./common');
+const { esc, read, at, logo, bg: layer, BRAND, tag } = require('./common');
 
 const COLOURS = [['#1B3BFF', '#FFE14D', '#4a64ff'], ['#FFE14D', '#111', '#ffcf00'], ['#FF5A36', '#111', '#ff7d5f'],
-  ['#fff', '#1B3BFF', '#e6eaff'], ['#111', '#FF9AD5', '#2b2b2b'], ['#00C48C', '#111', '#33d6a6']];
+  ['#fff', '#1B3BFF', '#e6eaff'], ['#111', '#FF9AD5', '#2b2b2b'], ['#7B5CFF', '#fff', '#9a82ff']];
 const SHAPES = ['<circle cx="900" cy="300" r="420"/>', '<rect x="-200" y="1180" width="1500" height="460" transform="rotate(-12 540 1400)"/>',
   '<path d="M0 1920L1080 900V1920z"/>', '<circle cx="120" cy="1500" r="520"/>',
   '<rect x="640" y="-100" width="300" height="2200" transform="rotate(14 780 960)"/>', '<path d="M0 0H1080L0 900z"/>'];
@@ -21,9 +21,9 @@ module.exports = (d, he) => {
   events.push({ type: 'whoosh', at: endAt });
 
   const card = (c, i, last) => {
-    const [bg, fg, sh] = COLOURS[i % COLOURS.length];
+    const [bg, fg, sh] = i && !last ? COLOURS[i % COLOURS.length] : ['#0A0A0A', '#D9A57A', '#3A2A1E'];   // opening and ending in the site's colours
     const words = c.text.split(' ').map((w, k) => `<span class="w" data-keep ${at(i ? c.a + 0.07 * k : 0, null, i ? 'slam' : 'cut', 0.22)}>${esc(w)}</span>`).join(' ');
-    return `<section ${at(c.a, c.b, 'cut')} style="background:${bg};color:${fg}" class="al${last ? 0 : i % 3}"><svg class="sh" viewBox="0 0 1080 1920" fill="${sh}"><g>${SHAPES[i % SHAPES.length]}</g></svg>
+    return `<section ${at(c.a, c.b, 'cut')} style="background:${bg};color:${fg}" class="al${last ? 0 : i % 3}${last ? ' bend' : ''}">${layer(last || !i ? BRAND : [sh, fg, sh], i + 7, { blobs: last || !i ? 2 : 1, dots: 12, alpha: 0.45, blur: last || !i ? 80 : 40 })}${i ? '' : tag(0, c.b)}<svg class="sh" viewBox="0 0 1080 1920" fill="${sh}"><g>${SHAPES[i % SHAPES.length]}</g></svg>
 <h1 data-fit="${last ? '270,120,800' : '380,150,1250'}" data-read>${words}</h1>${last ? `<div class="u" data-read>${esc(d.cta)}</div>${logo()}` : ''}</section>`;
   };
   return {

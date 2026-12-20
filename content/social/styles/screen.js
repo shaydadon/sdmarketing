@@ -1,7 +1,7 @@
 // A live computer screen: a form is sent and the rest happens by itself.
 // data: form{url, title, fields[[label, value]], send}, sheet{title, cols[3], row[3]}, reply{title, text},
 //       remind{title, text}, captions[4] (form, sheet, reply, reminder), end, cta
-const { esc, read, at, logo, icon } = require('./common');
+const { esc, read, at, logo, icon, bg, wipe, BRAND, tag } = require('./common');
 
 module.exports = (d, he) => {
   const c = d.captions;
@@ -37,18 +37,18 @@ module.exports = (d, he) => {
 .form{top:520px;padding-bottom:52px}.form h3{font-size:56px;font-weight:800;margin:44px 52px 10px}.fl{margin:26px 52px 0}.fl label{font-size:36px;color:#50606f}
 .in{height:104px;border:3px solid #C9D5E0;border-radius:16px;font-size:48px;font-weight:600;padding:0 28px;display:flex;align-items:center;margin-top:8px}
 .go{margin:44px 52px 0;height:116px;border-radius:18px;background:#1667C7;color:#fff;font-size:50px;font-weight:800;display:grid;place-items:center}
-.sheet{top:520px}.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.sheet th,.sheet td{height:108px;border:2px solid #DCE4EB;font-size:42px;text-align:start;padding:0 22px;white-space:nowrap;overflow:hidden}.sheet th{background:#1E8E57;color:#fff;font-weight:800}
+.sheet{top:520px}.sheet table{width:100%;border-collapse:collapse;table-layout:fixed}.sheet th,.sheet td{height:108px;border:2px solid #DCE4EB;font-size:42px;text-align:start;padding:0 22px;white-space:nowrap;overflow:hidden}.sheet th{background:#5B3FD9;color:#fff;font-weight:800}
 .sheet td i{display:block;height:22px;border-radius:9px;background:#E4EAF0}.new td{background:#FFF2B8;font-weight:800;font-size:44px}
 .toast{position:absolute;left:72px;right:72px;background:#fff;border-radius:30px;padding:34px 38px;display:flex;gap:32px;align-items:center;box-shadow:0 24px 50px #0b2c4d55}.toast .ico{width:104px;height:104px;flex:none;color:#1667C7}.toast b{font-size:38px;color:#50606f;font-weight:600}.toast p{font-size:50px;font-weight:800;line-height:1.2}
 .t1{top:1090px}.t2{top:1330px}.cur{position:absolute;left:0;top:0;width:80px;height:80px}
 .end{position:absolute;inset:0;background:#0E2238;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 72px 120px}.end h1{font-weight:800;line-height:1.14}.u{font-size:48px;font-weight:600;color:#9FD4FF;margin-top:54px}.end .logo{margin-top:80px}
 .demo{position:absolute;top:1620px;left:0;right:0;text-align:center;font-size:30px;color:#06233f}`,
-    body: `${cap(0, 0, s1)}${cap(1, s1, s2)}${cap(2, s2, s3)}${cap(3, s3, s4 + 0.5)}
+    body: `${bg(['#FFFFFF', '#FFB199', '#1667C7'], 12, { alpha: 0.5, blur: 90 })}${tag(0, s1)}${cap(0, 0, s1)}${cap(1, s1, s2)}${cap(2, s2, s3)}${cap(3, s3, s4 + 0.5)}
 <div class="win form" ${at(0, s1 + 0.3, 'cut')}>${bar(d.form.url)}<h3>${esc(d.form.title)}</h3>${fields.map((f, i) => `<div class="fl"><label>${esc(f.label)}</label><div class="in" id="f${i}"><div data-type="${f.a.toFixed(2)},${f.len.toFixed(2)}">${esc(f.value)}</div></div></div>`).join('')}<div class="go" id="go">${esc(d.form.send)}</div></div>
 <div class="win sheet" ${at(s1, null, 'up', 0.5)}>${bar(d.sheet.title)}<table><tr>${d.sheet.cols.map((x) => `<th>${esc(x)}</th>`).join('')}</tr>${ghost(70)}${ghost(55)}<tr class="new" ${at(s1 + 0.7, null, 'side', 0.5)}>${d.sheet.row.map((x) => `<td><span data-read>${esc(x)}</span></td>`).join('')}</tr></table></div>
 ${toast(d.reply, 'mail', s2 + 0.3, 't1')}${toast(d.remind, 'bell', s3 + 0.3, 't2')}<div class="demo">${he ? 'הדגמה להמחשה' : 'Illustration'}</div>
 <div ${at(0, s1, 'cut')}><svg class="cur" data-path='${JSON.stringify(cursor)}' viewBox="0 0 24 24"><path d="M1 1l15 11-7 1-3.500 7z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg></div>
-<div class="end" ${at(s4, null, 'rise', 0.5)}><h1 data-fit="130,80,800" data-read data-keep ${at(s4 + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(s4 + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>`,
+<div class="end bend" ${at(s4, null, 'rise', 0.5)}>${bg(BRAND, 13, { alpha: 0.45 })}<h1 data-fit="130,80,800" data-read data-keep ${at(s4 + 0.35, null, 'up')}>${esc(d.end)}</h1><div class="u" data-read data-keep ${at(s4 + 1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>${wipe(click, '#1667C7')}${wipe(s4 - 0.4, '#C8864F', '0% 100%')}`,
     extra: `window.extra=(t)=>{document.getElementById('go').style.transform=t>${click}&&t<${click + 0.18}?'scale(.95)':'none';};`,
   };
 };
