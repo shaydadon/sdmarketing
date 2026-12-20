@@ -1,0 +1,112 @@
+{
+  "chat": {
+    "he": {
+      "hook": "לקוחה כתבה לכם.\nאתם בפגישה.\nמה קורה עכשיו?",
+      "name": "העסק שלכם",
+      "messages": [
+        { "from": "customer", "text": "היי, אפשר הצעת מחיר?", "time": "16:20" },
+        { "from": "bot", "text": "היי! קיבלנו את הפנייה. נחזור אלייך היום עד 18:00.", "time": "16:20" },
+        { "from": "bot", "text": "בינתיים, איך קוראים לך ומה צריך?", "time": "16:20" },
+        { "from": "customer", "text": "דנה. אתר לסטודיו שלי.", "time": "16:22" },
+        { "from": "note", "text": "הפרטים נרשמו. ואתם עוד בפגישה." }
+      ],
+      "end": "הלקוחה קיבלה מענה מיד.\nגם כשהייתם עסוקים.",
+      "cta": "המדריך המלא: sdmarketing.co.il"
+    },
+    "en": {
+      "hook": "A customer just wrote.\nYou're in a meeting.\nWhat happens now?",
+      "name": "Your business",
+      "messages": [
+        { "from": "customer", "text": "Hi, can I get a quote?", "time": "4:20 pm" },
+        { "from": "bot", "text": "Hi! We got your message and will reply by 6 pm today.", "time": "4:20 pm" },
+        { "from": "bot", "text": "Meanwhile, what's your name and what do you need?", "time": "4:20 pm" },
+        { "from": "customer", "text": "Dana. A site for my studio.", "time": "4:22 pm" },
+        { "from": "note", "text": "Details saved. You're still in your meeting." }
+      ],
+      "end": "She heard back right away.\nEven while you were busy.",
+      "cta": "Full guide: sdmarketing.co.il"
+    }
+  },
+  "type": {
+    "he": {
+      "lines": ["לקוח פנה אליכם.", "ואז מה?", "ההודעה נקראה ונשכחה.", "הטלפון לא נענה.", "הטופס נקבר במייל.", "ככה הולך לאיבוד לקוח."],
+      "end": "רכזו כל פנייה במקום אחד.",
+      "cta": "איך עושים את זה? sdmarketing.co.il"
+    },
+    "en": {
+      "lines": ["A customer got in touch.", "Then what?", "Message read. And forgotten.", "Call missed.", "Form buried in your inbox.", "That's how you lose a customer."],
+      "end": "Put every inquiry in one place.",
+      "cta": "Here's how: sdmarketing.co.il"
+    }
+  },
+  "notebook": {
+    "he": {
+      "title": "4 תזכורות ששומרות על לקוחות",
+      "steps": [
+        { "when": "שלחתם הצעת מחיר?", "then": "תזכורת אחרי יומיים-שלושה", "icon": "mail" },
+        { "when": "נקבעה פגישה?", "then": "תזכורת יום לפני", "icon": "calendar" },
+        { "when": "הלקוח לא ענה?", "then": "עוד הודעה אחרי שבוע", "icon": "clock" },
+        { "when": "הלקוח קנה?", "then": "בקשה לביקורת", "icon": "star" }
+      ],
+      "end": "מגדירים פעם אחת.\nוזה רץ לבד.",
+      "cta": "המדריך המלא: sdmarketing.co.il"
+    },
+    "en": {
+      "title": "4 reminders that keep customers",
+      "steps": [
+        { "when": "Sent a quote?", "then": "Remind them in 2-3 days", "icon": "mail" },
+        { "when": "Booked a meeting?", "then": "Remind them the day before", "icon": "calendar" },
+        { "when": "No reply?", "then": "One more message in a week", "icon": "clock" },
+        { "when": "Job done?", "then": "Ask for a review", "icon": "star" }
+      ],
+      "end": "Set it up once.\nIt runs on its own.",
+      "cta": "Full guide: sdmarketing.co.il"
+    }
+  },
+  "split": {
+    "he": {
+      "hook": "אותה פנייה.\nשני עסקים.",
+      "before": "בלי סדר",
+      "after": "עם סדר",
+      "rows": [
+        { "before": "הטופס נקבר במייל", "after": "הטופס נכנס לטבלה לבד", "icon": "mail", "icon2": "table" },
+        { "before": "עונים כשנזכרים", "after": "הלקוח מקבל אישור מיד", "icon": "clock", "icon2": "check" },
+        { "before": "הצעת המחיר נשכחה", "after": "תזכורת אחרי יומיים-שלושה", "icon": "doc", "icon2": "bell" }
+      ],
+      "end": "לא צריך מערכת יקרה.\nצריך סדר.",
+      "cta": "חמישה צעדים: sdmarketing.co.il"
+    },
+    "en": {
+      "hook": "Same inquiry.\nTwo businesses.",
+      "before": "No system",
+      "after": "Simple system",
+      "rows": [
+        { "before": "The form gets buried in email", "after": "The form lands in a sheet", "icon": "mail", "icon2": "table" },
+        { "before": "You reply when you remember", "after": "They hear back right away", "icon": "clock", "icon2": "check" },
+        { "before": "The quote is forgotten", "after": "A reminder in 2-3 days", "icon": "doc", "icon2": "bell" }
+      ],
+      "end": "You don't need an expensive system.\nJust one that works.",
+      "cta": "Five steps: sdmarketing.co.il"
+    }
+  },
+  "screen": {
+    "he": {
+      "form": { "url": "yourbusiness.co.il", "title": "השאירו פרטים", "fields": [["שם", "דנה"], ["טלפון", "050-0000000"], ["במה אפשר לעזור?", "הצעת מחיר לאתר"]], "send": "שליחה" },
+      "sheet": { "title": "Leads", "cols": ["שם", "מקור", "סטטוס"], "row": ["דנה", "טופס באתר", "חדש"] },
+      "reply": { "title": "נשלח ללקוחה", "text": "קיבלנו! נחזור אלייך היום." },
+      "remind": { "title": "תזכורת אליכם, בעוד יומיים", "text": "מה עם ההצעה של דנה?" },
+      "captions": ["לקוחה ממלאת טופס באתר", "הפנייה נרשמת בטבלה לבד", "הלקוחה מקבלת אישור מיד", "ואתם מקבלים תזכורת"],
+      "end": "טופס אחד.\nשלוש פעולות.\nבלי להעתיק כלום.",
+      "cta": "המדריך המלא: sdmarketing.co.il"
+    },
+    "en": {
+      "form": { "url": "yourbusiness.com", "title": "Get in touch", "fields": [["Name", "Dana"], ["Phone", "555-0100"], ["How can we help?", "A quote for a website"]], "send": "Send" },
+      "sheet": { "title": "Leads", "cols": ["Name", "Source", "Status"], "row": ["Dana", "Website", "New"] },
+      "reply": { "title": "Sent to the customer", "text": "Got it! We'll reply today." },
+      "remind": { "title": "Your reminder, in two days", "text": "Check on Dana's quote" },
+      "captions": ["A customer fills in your form", "It's saved to your sheet on its own", "The customer hears back right away", "And you get a reminder"],
+      "end": "One form.\nThree things done.\nNothing to copy.",
+      "cta": "Full guide: sdmarketing.co.il"
+    }
+  }
+}

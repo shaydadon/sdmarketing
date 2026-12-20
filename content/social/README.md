@@ -50,6 +50,25 @@ PREVIEW=0.5,6,12 node content/social/render-reel.js /tmp/reels /tmp/reels/en-*-1
 DRY_RUN=1 node content/social/publish.js /tmp/reels
 ```
 
+## Video styles (samples, not used for posting yet)
+
+`styles/` holds five looks that share only the logo: `chat` (a WhatsApp conversation), `type` (big poster type),
+`notebook` (drawn by hand), `split` (before and after) and `screen` (a live computer screen). Each takes a short
+script with one idea; `styles/samples.json` shows the fields of every style.
+
+```
+CHECK=1 NODE_PATH=e2e/node_modules node content/social/render-style.js /tmp/styles content/social/styles/samples.json
+```
+
+A script fails when a text is too small, cut off, outside the safe area, or gone before it can be read.
+
+## Nothing is posted twice
+
+`ledger.js` keeps `posted.json` on the `social-log` branch (created on first use). A reel already posted to a
+network is skipped there, also when a run is repeated. If it is unclear whether a post went out, it is not sent
+again: check the network, and if it is missing delete its entry from the file and run again. If the list cannot be
+read, nothing is posted. Test: `node --test content/social/ledger.test.js`
+
 ## One-time setup
 
 Repository > Settings > Secrets and variables > Actions.
