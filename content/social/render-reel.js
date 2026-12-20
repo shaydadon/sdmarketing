@@ -8,6 +8,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { addSound, snap } = require('./audio.js');
+const { render: renderStyle } = require('./render-style.js');
 
 const FPS = 30;
 const LOOP = 0.45;                                        // paper wipes back to the opening frame
@@ -264,6 +265,10 @@ window.render = (t) => {
 
 async function renderOne(browser, file, outDir) {
   const reel = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (reel.style) {                              // the article has its own script: one of the looks in styles/
+    if (await renderStyle(browser, outDir, reel.lang, { style: reel.style, ...reel.script }, path.basename(file, '.json'))) throw new Error(`${file} is not readable enough, see above`);
+    return;
+  }
   const p = plan(reel);
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   await page.setContent(html(reel, p), { waitUntil: 'networkidle' });

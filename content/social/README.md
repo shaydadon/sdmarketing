@@ -50,14 +50,16 @@ PREVIEW=0.5,6,12 node content/social/render-reel.js /tmp/reels /tmp/reels/en-*-1
 DRY_RUN=1 node content/social/publish.js /tmp/reels
 ```
 
-## Video styles (samples, not used for posting yet)
+## Video styles
 
 `styles/` holds five looks that share only the logo: `chat` (a WhatsApp conversation), `type` (big poster type),
 `notebook` (drawn by hand), `split` (before and after) and `screen` (a live computer screen). Each takes a short
-script with one idea; `styles/samples.json` shows the fields of every style.
+script with one idea. `scripts/<slug>.json` holds the reels of an article, in Hebrew and English; every reel
+listed there is made. `scripts/stop-losing-leads.json` shows the fields of every style. An article may not repeat
+a style the article before it used. An article without a script file gets the older look described above.
 
 ```
-CHECK=1 NODE_PATH=e2e/node_modules node content/social/render-style.js /tmp/styles content/social/styles/samples.json
+CHECK=1 NODE_PATH=e2e/node_modules node content/social/render-style.js /tmp/styles content/social/scripts/stop-losing-leads.json
 ```
 
 A script fails when a text is too small, cut off, outside the safe area, or gone before it can be read.

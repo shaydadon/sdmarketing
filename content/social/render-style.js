@@ -1,6 +1,7 @@
 // Renders a video script in one of the styles (content/social/styles/) to a 1080x1920 video.
-//   node content/social/render-style.js <out-dir> <scripts.json> [<style>:<lang> ...]
-// scripts.json: { "<style>": { "he": {...}, "en": {...} } }, see styles/samples.json for every style's fields.
+//   node content/social/render-style.js <out-dir> content/social/scripts/<slug>.json [<style>:<lang> ...]
+// A script file holds { "he": [{ style, caption, ...fields }], "en": [...] }. scripts/stop-losing-leads.json shows
+// every style; the fields are listed at the top of each file in styles/. render-reel.js uses render() for posting.
 // Every video is checked first: text that is too small, cut off, outside the safe area or gone too fast fails.
 //   CHECK=1       only check          PREVIEW=1,5,-1   stills at these seconds (negative: from the end)
 //   SILENT=webm   a silent WebM preview (FFMPEG may point to another ffmpeg); otherwise MP4 with sound
@@ -41,10 +42,11 @@ async function encode(page, v, name, outDir) {
   console.log('     ' + out);
 }
 
-async function render(browser, outDir, style, lang, data) {
+async function render(browser, outDir, lang, data, name) {
+  const { style } = data;
+  if (!STYLES.includes(style)) throw new Error(`${name}: unknown style "${style}"`);
   const he = lang === 'he';
   const v = require('./styles/' + style)(data, he);
-  const name = `${style}-${lang}`;
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   await page.setContent(`<!doctype html><html lang="${lang}" dir="${he ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <style>@import url('https://fonts.googleapis.com/css2?family=${v.font}&family=Heebo:wght@500;700;900&display=block');
@@ -59,7 +61,7 @@ h1,h2{white-space:pre-line}${LOGO_CSS}${v.css}</style></head><body>${v.body}<scr
   const bad = await page.evaluate((t) => window.check(t), v.total);
   if (!loaded) bad.unshift(`the font ${family} did not load`);
   if (v.total > MAX) bad.push(`${v.total.toFixed(1)}s long, the maximum is ${MAX}s`);
-  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} ${v.total.toFixed(1)}s${bad.map((b) => '\n     - ' + b).join('')}`);
+  console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} ${style} ${v.total.toFixed(1)}s${bad.map((b) => '\n     - ' + b).join('')}`);
   if (E.PREVIEW) {
     for (const x of E.PREVIEW.split(',').map(Number)) {
       const t = x < 0 ? v.total + x : x;
@@ -72,12 +74,15 @@ h1,h2{white-space:pre-line}${LOGO_CSS}${v.css}</style></head><body>${v.body}<scr
   return bad.length;
 }
 
-(async () => {
+module.exports = { render };
+
+if (require.main === module) (async () => {
   const [outDir, file, ...only] = process.argv.slice(2);
   fs.mkdirSync(outDir, { recursive: true });
   const all = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const jobs = STYLES.flatMap((s) => Object.keys(all[s] || {}).map((l) => [s, l])).filter(([s, l]) => !only.length || only.includes(`${s}:${l}`));
+  const slug = path.basename(file, '.json');
+  const jobs = ['he', 'en'].flatMap((l) => (all[l] || []).map((d, i) => [l, d, `${l}-${slug}-${i + 1}`])).filter(([l, d]) => !only.length || only.includes(`${d.style}:${l}`));
   const browser = await chromium.launch();
-  const res = await Promise.all(jobs.map(([s, l]) => render(browser, outDir, s, l, all[s][l]))).finally(() => browser.close());
+  const res = await Promise.all(jobs.map((j) => render(browser, outDir, ...j))).finally(() => browser.close());
   process.exit(res.some(Boolean) ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
