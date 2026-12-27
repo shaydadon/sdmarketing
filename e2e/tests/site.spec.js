@@ -766,6 +766,25 @@ test.describe('articles approved in the hub', () => {
     // A file that repeats a site article's slug, or has a bad slug, is ignored.
     await page.goto('/articles/landing-page');
     await expect(page.locator('#page-title')).not.toHaveText('כפול');
-    expect((await request.get('/en/articles/hub-sample')).status()).toBe(404);
+  });
+
+  test('an English one lives under /en/, links only to English pages, and is paired with its Hebrew twin', async ({ page, request }) => {
+    await page.goto('/en/articles');
+    await expect(page.locator('.post-card a[href="/en/articles/hub-sample"]')).toHaveCount(1);
+    await page.goto('/en/articles/hub-sample');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#page-title')).toHaveText('Sample article from the hub');
+    expect(await page.locator('.post-body a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual(['/en/services#seo', '/en/articles/landing-page', '/en/']);
+    await expect(page.locator('.post-cta a[href="/en/services#websites"]')).toHaveCount(1);
+    await expect(page.locator('.post-faq details')).toHaveCount(1);
+    await expect(page.locator('link[hreflang="he"]')).toHaveAttribute('href', 'https://sdmarketing.co.il/articles/hub-sample');
+    await expect(page.locator('.lang-switch')).toHaveAttribute('href', '/articles/hub-sample');
+    await page.goto('/articles/hub-sample');
+    await expect(page.locator('.lang-switch')).toHaveAttribute('href', '/en/articles/hub-sample');
+    await expect(page.locator('.post-body a[href="/projects"]')).toHaveCount(1);
+    await expect(page.locator('.post-body a[href^="/en"]')).toHaveCount(0);
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('<loc>https://sdmarketing.co.il/en/articles/hub-sample</loc>');
+    expect(xml).toContain('hreflang="en" href="https://sdmarketing.co.il/en/articles/hub-sample"');
   });
 });
