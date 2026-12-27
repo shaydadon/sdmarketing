@@ -52,7 +52,7 @@ DRY_RUN=1 node content/social/publish.js /tmp/reels
 
 ## Video styles
 
-`styles/` holds five looks that share only the logo: `chat` (a WhatsApp conversation), `type` (big poster type),
+`styles/` holds six looks that share only the logo: `motion3d` (real 3D, see below), `chat` (a WhatsApp conversation), `type` (big poster type),
 `notebook` (drawn by hand), `split` (before and after) and `screen` (a live computer screen). Each takes a short
 script with one idea. `scripts/<slug>.json` holds the reels of an article, in Hebrew and English; every reel
 listed there is made. `scripts/stop-losing-leads.json` shows the fields of every style. An article may not repeat
@@ -61,6 +61,28 @@ a style the article before it used. An article without a script file gets the ol
 ```
 CHECK=1 NODE_PATH=e2e/node_modules node content/social/render-style.js /tmp/styles content/social/scripts/stop-losing-leads.json
 ```
+
+### motion3d: real 3D
+
+Shay's choice for reels made in the hub. A 3D phone spins between scenes and its screen changes, labels fly around it,
+columns build up, the article floats as a card, and the logo rises at the end. It is drawn with three.js
+(`vendor/three.min.js`, no download needed) and `styles/motion3d.scene.js`. Free: no credits, no outside service.
+`scripts/business-app-or-pwa.json` is a full example.
+
+| Field | Meaning |
+|---|---|
+| `hook` | the opening, up to 2 short lines. It is on screen from the first frame |
+| `hookScreen` | the phone's screen during the hook (default `app`, an app icon with a question mark) |
+| `name` | what is written on the phone's screens (default "העסק שלכם") |
+| `scenes` | 3 to 5 scenes, each with `text` (one short sentence) and a `view` |
+| `end`, `cta` | the closing line and where to go |
+
+- `view: "phone"`: `screen` is one of `app`, `store`, `install`, `site`, `home`, `chat`, `search`, `list`, `form`; `labels` holds 0 to 3 labels of 1-2 words
+- `view: "compare"`: `left` and `right`, each `{title, items[1-3]}`; `right` is the highlighted side
+- `view: "card"`: `title` of the article
+
+The reel answers the article's question, using only what the article says. Up to 32 seconds in all; if it is longer,
+remove a scene or a label. The check below reads the headlines only, so look at a still from every scene for the 3D labels.
 
 A script fails when a text is too small, cut off, outside the safe area, or gone before it can be read.
 

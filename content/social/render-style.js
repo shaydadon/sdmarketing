@@ -12,7 +12,7 @@ const os = require('os');
 const path = require('path');
 const { LOGO_CSS } = require('./styles/common');
 
-const STYLES = ['chat', 'type', 'notebook', 'split', 'screen'];
+const STYLES = ['chat', 'type', 'notebook', 'split', 'screen', 'motion3d'];
 const ENGINE = fs.readFileSync(path.join(__dirname, 'styles', 'engine.js'), 'utf8');
 const FPS = 30;
 const MAX = 32;
