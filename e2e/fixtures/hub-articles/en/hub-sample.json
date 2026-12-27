@@ -1,0 +1,10 @@
+{
+ "slug": "hub-sample",
+ "title": "Sample article from the hub",
+ "description": "A short sample.",
+ "keyword": "sample",
+ "topic": "unknown",
+ "published": "2026-12-01",
+ "image": "../../x.png",
+ "markdown": "# Sample article from the hub\n\nOpening with a [service](/services#seo) and a [guide](/en/articles/landing-page) and the [home page](https://sdmarketing.co.il/).\n\n## One\n\nText.\n\n## Frequently asked questions\n\n**Is this a question?**\nYes.\n"
+}
