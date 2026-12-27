@@ -52,6 +52,9 @@ if ($get && $uri !== '/' && str_ends_with($uri, '/') && !is_dir($root . $uri)) {
 }
 
 // Clean address -> PHP file
+if ($uri === '/sitemap.xml') {
+    serve('sitemap.php', $root);
+}
 if (preg_match('#^/articles/([a-z0-9-]+)$#', $uri, $m)) {
     $_GET['slug'] = $m[1];
     serve('article.php', $root);

@@ -54,3 +54,10 @@ function article_date(string $iso): string
     $t = strtotime($iso);
     return $t ? date('F j, Y', $t) : '';
 }
+
+// Articles approved in the hub join the Hebrew list (see hub-articles.php).
+if (!$is_en) {
+    require_once __DIR__ . '/hub-articles.php';
+    array_push($articles, ...hub_articles(array_column($articles, 'slug')));
+    $articles_by_slug = array_column($articles, null, 'slug');
+}

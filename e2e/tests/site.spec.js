@@ -745,3 +745,27 @@ test.describe('automation quiz', () => {
     await expect(next).toBeDisabled();
   });
 });
+
+test.describe('articles approved in the hub', () => {
+  test.use({ baseURL: 'http://localhost:8791' });
+
+  test('are listed, readable and in the sitemap, and never carry raw HTML', async ({ page, request }) => {
+    await page.goto('/articles');
+    await expect(page.locator('.post-card a[href="/articles/hub-sample"]')).toHaveCount(1);
+    await page.goto('/articles/hub-sample');
+    await expect(page.locator('#page-title')).toHaveText('מאמר לדוגמה מהמערכת');
+    await expect(page.locator('.post-body h2')).toHaveCount(3);
+    await expect(page.locator('.post-body ul li')).toHaveCount(2);
+    await expect(page.locator('.post-body ol li')).toHaveCount(2);
+    await expect(page.locator('.post-body strong').first()).toHaveText('מודגש');
+    await expect(page.locator('.post-body a[href="/services#seo"]')).toHaveCount(1);
+    await expect(page.locator('.post-body')).toContainText('<script>alert(1)</script>');
+    await expect(page.locator('.post-body script, .post-body a[href^="javascript"]')).toHaveCount(0);
+    await expect(page.locator('.post-faq details')).toHaveCount(2);
+    expect(await (await request.get('/sitemap.xml')).text()).toContain('<loc>https://sdmarketing.co.il/articles/hub-sample</loc>');
+    // A file that repeats a site article's slug, or has a bad slug, is ignored.
+    await page.goto('/articles/landing-page');
+    await expect(page.locator('#page-title')).not.toHaveText('כפול');
+    expect((await request.get('/en/articles/hub-sample')).status()).toBe(404);
+  });
+});
