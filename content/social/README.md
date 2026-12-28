@@ -64,25 +64,28 @@ CHECK=1 NODE_PATH=e2e/node_modules node content/social/render-style.js /tmp/styl
 
 ### motion3d: real 3D
 
-Shay's choice for reels made in the hub. A 3D phone spins between scenes and its screen changes, labels fly around it,
-columns build up, the article floats as a card, and the logo rises at the end. It is drawn with three.js
-(`vendor/three.min.js`, no download needed) and `styles/motion3d.scene.js`. Free: no credits, no outside service.
-`scripts/business-app-or-pwa.json` is a full example.
+Shay's choice for reels made in the hub. A copper ball travels through small studio sets, one per scene, in the site's
+colours (paper, terracotta, ink) with vivid blocks. Soft shadows, depth of field and motion blur are real: every frame
+is the average of 7 renders. Drawn with three.js (`vendor/three.min.js`) and `styles/motion3d.scene.js`; no credits, no
+outside service. `scripts/business-app-or-pwa.json` is a full example.
 
-| Field | Meaning |
-|---|---|
-| `hook` | the opening, up to 2 short lines. It is on screen from the first frame |
-| `hookScreen` | the phone's screen during the hook (default `app`, an app icon with a question mark) |
-| `name` | what is written on the phone's screens (default "העסק שלכם") |
-| `scenes` | 3 to 5 scenes, each with `text` (one short sentence) and a `view` |
-| `end`, `cta` | the closing line and where to go |
+Fields: `hook`, `scenes` (3 to 5), `end`, `cta`, `caption`, and `name` (written on the phone, default "העסק שלכם").
+Every `text` is one short sentence in two lines, `\n` between them: the second line gets the accent colour.
 
-- `view: "phone"`: `screen` is one of `app`, `store`, `install`, `site`, `home`, `chat`, `search`, `list`, `form`; `labels` holds 0 to 3 labels of 1-2 words
-- `view: "compare"`: `left` and `right`, each `{title, items[1-3]}`; `right` is the highlighted side
-- `view: "card"`: `title` of the article
+| `view` | What happens | Fields |
+|---|---|---|
+| `gates` | the ball is stopped at one gate after another: obstacles, delays, stages | `items` 1-3, one word each |
+| `layers` | a phone whose page floats out in layers and snaps together, then the ball taps it | `screen`: `site` (with `button`), `chat` (with `lines`, 2-4) or `search` |
+| `home` | an icon lands on the phone's home screen, then benefits slide in with check marks | `items` 0-3, up to 2 words |
+| `sort` | blocks drop onto two stands: a comparison, what belongs where | `left` and `right`, each `title` and `items` 1-3 |
+| `stairs` | the ball bounces down numbered steps: questions, steps, tips | `items` 2-4, up to 3 words |
 
-The reel answers the article's question, using only what the article says. Up to 32 seconds in all; if it is longer,
-remove a scene or a label. The check below reads the headlines only, so look at a still from every scene for the 3D labels.
+Pick the view that shows the idea of the sentence, and do not use the same one twice in a reel. The reel answers the
+article's question, using only what the article says. Up to 32 seconds in all; if it is longer, drop an item or a scene.
+
+The full render takes 35 to 45 minutes, so work in this order: `CHECK=1`, then stills of every scene
+(`PREVIEW=1,4,8,...`; the check reads the headlines only, so look at the texts on the 3D objects yourself), then
+`DRAFT=1` for the movement (about 3 minutes), and only then the full video. Run it in the background and wait for it.
 
 A script fails when a text is too small, cut off, outside the safe area, or gone before it can be read.
 

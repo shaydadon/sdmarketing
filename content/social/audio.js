@@ -12,12 +12,13 @@ const SFX = {
   whoosh: ['-f', 'lavfi', '-i', 'anoisesrc=d=0.4:c=pink:a=0.9', '-af',
     "bandpass=f=1800:width_type=o:w=2,volume='if(lt(t,0.25),t/0.25,max(0,1-(t-0.25)/0.15))':eval=frame,afade=t=out:st=0.33:d=0.07,highpass=f=300"],
   tick: ['-f', 'lavfi', '-i', "aevalsrc='0.6*sin(2*PI*2400*t)*exp(-t*90)':d=0.08:s=48000"],
+  thud: ['-f', 'lavfi', '-i', "aevalsrc='0.9*sin(2*PI*(150-260*t)*t)*exp(-t*20)+0.12*sin(2*PI*900*t)*exp(-t*120)':d=0.26:s=48000"],
   pop: ['-f', 'lavfi', '-i', "aevalsrc='0.7*sin(2*PI*(900-3000*t)*t)*exp(-t*28)':d=0.18:s=48000"],
 };
-const LEAD = { whoosh: 0.2, tick: 0, pop: 0 };   // a whoosh peaks ~0.2 s after it starts
-const GAIN = { whoosh: 0.55, tick: 0.45, pop: 0.6 };
+const LEAD = { whoosh: 0.2, tick: 0, thud: 0, pop: 0 };   // a whoosh peaks ~0.2 s after it starts
+const GAIN = { whoosh: 0.55, tick: 0.45, thud: 0.8, pop: 0.6 };
 
-/** Mix audio into a silent video. events: [{ type: 'whoosh'|'tick'|'pop', at: seconds }] */
+/** Mix audio into a silent video. events: [{ type: 'whoosh'|'tick'|'thud'|'pop', at: seconds }] */
 function addSound(videoIn, out, total, events) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snd-'));
   execFileSync('python3', [path.join(__dirname, 'audio_bed.py'), path.join(dir, 'bed.wav'), String(total + 0.5)]);

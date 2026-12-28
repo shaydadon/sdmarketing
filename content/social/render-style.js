@@ -4,6 +4,7 @@
 // every style; the fields are listed at the top of each file in styles/. render-reel.js uses render() for posting.
 // Every video is checked first: text that is too small, cut off, outside the safe area or gone too fast fails.
 //   CHECK=1       only check          PREVIEW=1,5,-1   stills at these seconds (negative: from the end)
+//   DRAFT=1       motion3d only: a fast, rough video to judge the movement before the full one
 //   SILENT=webm   a silent WebM preview (FFMPEG may point to another ffmpeg); otherwise MP4 with sound
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');

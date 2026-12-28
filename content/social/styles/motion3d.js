@@ -1,66 +1,92 @@
-// Real 3D (three.js): a phone that spins between scenes, labels flying around it, columns that build up, the logo at the end.
-// data: hook, scenes[{ text, view, ... }], end, cta
-//   view 'phone'   { screen, labels[0-3] }  screen: app | store | install | site | home | chat | search | list | form
-//   view 'compare' { left{title, items[1-3]}, right{title, items[1-3]} }   right is the recommended side
-//   view 'card'    { title }                 the article as a floating card
-// hookScreen: the phone's screen during the hook (default app). name: what is written on the phone's screens.
+// Real 3D (three.js): one copper ball travels through small studio sets, with soft shadows, depth of field and motion blur.
+// data: hook, scenes[], end, cta, name (written on the phone, default "העסק שלכם")
+// Every text of a scene may have two lines: "\n" between them, the second line gets the accent colour.
+//   view 'gates'  { items[1-3] }        the ball is stopped at one gate after another: steps, delays, obstacles
+//   view 'layers' { screen, button }    a phone whose page floats out in layers and snaps together. screen: site | chat | search
+//                                       chat: lines[2-4], the first is the customer's, then they alternate
+//   view 'home'   { items[0-3] }        an icon lands on the phone's home screen, then the items slide in with check marks
+//   view 'sort'   { left{title, items[1-3]}, right{title, items[1-3]} }   blocks are sorted onto two stands
+//   view 'stairs' { items[2-4] }        numbered steps, the ball bounces down them: questions, steps, tips
 const fs = require('fs');
 const path = require('path');
-const { esc, read, at, logo, tag } = require('./common');
+const { esc, at, logo, tag } = require('./common');
+const { snap } = require('../audio');
 
-const THREE_SRC = fs.readFileSync(path.join(__dirname, '..', 'vendor', 'three.min.js'), 'utf8');
-const SCENE_SRC = fs.readFileSync(path.join(__dirname, 'motion3d.scene.js'), 'utf8');
-const VIEWS = ['phone', 'compare', 'card'];
-const SCREENS = ['app', 'store', 'install', 'site', 'home', 'chat', 'search', 'list', 'form'];
+const load = (...p) => fs.readFileSync(path.join(__dirname, ...p), 'utf8');
+const INK = '#0A0A0A', PAPER = '#F1EEE7', COPPER = '#C8864F';
+const LOOK = {   // background, headline, second line
+  paper: [PAPER, INK, '#A85F2A'],
+  copper: [COPPER, INK, '#FFFFFF'],
+  ink: ['#14100D', '#F5F4F0', '#E0A063'],
+};
+const TONES = ['copper', 'paper', 'ink', 'paper', 'copper'];   // scene after scene; the hook is on paper
+const n = (a) => (a || []).length;
+const VIEWS = {
+  gates: { len: (s) => 0.9 + 1.35 * n(s.items), ok: (s) => n(s.items) >= 1 && n(s.items) <= 3, need: 'items[1-3]' },
+  layers: { len: () => 4.3, ok: (s) => ['site', 'chat', 'search'].includes(s.screen || 'site') && (s.screen !== 'chat' || (n(s.lines) >= 2 && n(s.lines) <= 4)), need: 'screen site | chat | search, and lines[2-4] for chat' },
+  home: { len: (s) => 2.4 + 0.65 * n(s.items), ok: (s) => n(s.items) <= 3, need: 'up to 3 items' },
+  sort: { len: (s) => 1.3 + 0.95 * (n(s.left.items) + n(s.right.items)), ok: (s) => [s.left, s.right].every((c) => c && c.title && n(c.items) >= 1 && n(c.items) <= 3), need: 'left and right, each { title, items[1-3] }' },
+  stairs: { len: (s) => 1.3 + 0.98 * n(s.items), ok: (s) => n(s.items) >= 2 && n(s.items) <= 4, need: 'items[2-4]' },
+};
 
-/** Words that land one after another. The first scene starts complete, so the cover frame has its text. */
 const words = (text, a) => {
   let k = 0;
-  return text.split('\n').map((l) => `<span class="ol">${l.split(' ').map((w) => `<span class="w" data-keep ${at(a == null ? 0 : a + 0.09 * k++, null, a == null ? 'cut' : 'pop', 0.4)}>${esc(w)}</span>`).join(' ')}</span>`).join('');
+  return text.split('\n').map((l, j) => `<span class="ol${j ? ' l2' : ''}">${l.split(' ').map((w) => `<span class="m"><span class="w" data-keep ${at(a == null ? 0 : a + 0.07 * k++, null, a == null ? 'cut' : 'up', 0.5)}>${esc(w)}</span></span>`).join(' ')}</span>`).join('');
 };
 
 module.exports = (d, he) => {
   const fail = (m) => { throw new Error('motion3d: ' + m); };
-  if (!d.hook || !d.end || !d.cta || !(d.scenes || []).length) fail('hook, scenes, end and cta are required');
-  let t = Math.max(2.2, read(d.hook));
-  const plan = [{ view: 'phone', screen: d.hookScreen || 'app', labels: [], a: 0, b: t }];
-  for (const s of d.scenes) {
-    if (!VIEWS.includes(s.view)) fail(`unknown view "${s.view}"`);
-    const screen = s.screen || 'site';
-    if (s.view === 'phone' && !SCREENS.includes(screen)) fail(`unknown screen "${screen}"`);
-    const labels = s.labels || [];
-    if (labels.length > 3) fail('up to 3 labels in a scene');
-    if (s.view === 'compare' && ![s.left, s.right].every((c) => c && c.title && c.items && c.items.length && c.items.length < 4)) fail('compare needs left and right, each with a title and 1-3 items');
-    if (s.view === 'card' && !s.title) fail('card needs a title');
-    const extra = s.view === 'compare' ? [s.left.title, s.right.title, ...s.left.items, ...s.right.items] : s.view === 'card' ? [] : labels;
-    const len = 0.6 + read(s.text, ...extra) * (extra.length > 3 ? 0.85 : 1);
-    plan.push({ ...s, screen, labels, a: t, b: t + len });
+  if (!d.hook || !d.end || !d.cta || !n(d.scenes)) fail('hook, scenes, end and cta are required');
+  const count = (x) => x.split(/\s+/).length;
+  let t = snap(Math.max(2.7, 0.9 + count(d.hook) * 0.36));
+  const plan = [{ view: 'hook', a: 0, b: t, tone: 'paper' }];
+  d.scenes.forEach((s, i) => {
+    const v = VIEWS[s.view];
+    if (!v) fail(`unknown view "${s.view}", use ${Object.keys(VIEWS).join(', ')}`);
+    if (!v.ok(s)) fail(`${s.view} needs ${v.need}`);
+    if (!s.text) fail('every scene needs a text');
+    const len = snap(Math.max(v.len(s), 1.2 + count(s.text) * 0.36));
+    plan.push({ ...s, a: t, b: t + len, tone: s.tone || TONES[i % TONES.length] });
     t += len;
-  }
-  const endAt = t;
-  const total = endAt + read(d.end, d.cta) + 1.6;
-  const events = [{ type: 'whoosh', at: 0.3 }, { type: 'whoosh', at: endAt + 0.2 }, { type: 'pop', at: endAt + 0.9 }];
+  });
+  const endAt = t, total = endAt + Math.max(3.8, 1.8 + count(d.end + ' ' + d.cta) * 0.3);
+  plan.push({ view: 'end', a: endAt, b: total, tone: 'ink' });
+
+  const events = [{ type: 'thud', at: 0.42 }];
   plan.slice(1).forEach((s) => {
     events.push({ type: 'whoosh', at: s.a + 0.2 });
-    (s.labels || []).forEach((_, i) => events.push({ type: 'pop', at: s.a + 0.95 + i * 0.5 }));
-    if (s.view === 'compare') [0, 1, 2].forEach((i) => events.push({ type: 'tick', at: s.a + 0.8 + i * 0.5 }));
+    const put = (type, start, step, k) => { for (let i = 0; i < k; i++) events.push({ type, at: s.a + start + i * step }); };
+    if (s.view === 'gates') put('thud', 0.85, 1.35, n(s.items));
+    if (s.view === 'layers') events.push({ type: 'pop', at: s.a + 2.3 }, { type: 'tick', at: s.a + 3.2 });
+    if (s.view === 'home') { events.push({ type: 'thud', at: s.a + 1.25 }); put('pop', 1.85, 0.6, n(s.items)); }
+    if (s.view === 'sort') put('thud', 1.4, 0.95, n(s.left.items) + n(s.right.items));
+    if (s.view === 'stairs') put('pop', 0.85, 0.98, n(s.items));
+    if (s.view === 'end') put('pop', 0.55, 0.38, 3);
   });
-  const head = (text, s, i) => `<h2 class="cap" data-fit="${i ? '112,68,330' : '150,90,420'}" data-read data-keep ${at(s.a + (i ? 0.25 : 0), s.b, 'cut')}>${words(text, i ? s.a + 0.25 : null)}</h2>`;
-  const input = { plan, endAt, total, he, name: d.name || 'העסק שלכם', labels: { add: he ? 'הוספה למסך הבית' : 'Add to Home Screen', store: he ? 'חנות אפליקציות' : 'App store', wait: he ? 'ממתין לאישור' : 'Waiting for review' } };
-  if (!d.name && !he) input.name = 'Your business';
+
+  const head = (text, s, i) => {
+    const [, c1, c2] = LOOK[s.tone];
+    return `<h2 class="cap" style="color:${c1};--l2:${c2}" data-fit="${i ? '124,72,330' : '156,90,420'}" data-read data-keep ${at(i ? s.a + 0.28 : 0, s.b + 0.12, 'cut')}>${words(text, i ? s.a + 0.28 : null)}</h2>`;
+  };
+  const input = {
+    he, draft: !!process.env.DRAFT, name: d.name || (he ? 'העסק שלכם' : 'Your business'), add: he ? 'הוספה למסך הבית' : 'Add to Home Screen',
+    plan: plan.map((s) => ({ ...s, bg: LOOK[s.tone][0] })),
+  };
+  const inkTag = (s) => s.tone === 'ink';
   return {
-    font: 'Rubik:wght@500;700;900',
-    family: 'Rubik',
+    font: 'Heebo:wght@500;700;900',
+    family: 'Heebo',
     total,
     events,
-    css: `body{background:radial-gradient(900px 900px at 50% 58%,#5a3a22 0,#2a1b12 45%,#0A0A0A 100%);color:#F5F4F0}
+    css: `body{background:${PAPER}}
 #gl{position:absolute;inset:0;width:1080px;height:1920px}
-.cap{position:absolute;top:218px;left:72px;right:72px;text-align:center;font-weight:900;line-height:1.1;letter-spacing:-.02em;text-shadow:0 6px 40px #000a}.w{display:inline-block}
-.btag{background:#F5F4F0;color:#0A0A0A}
-.fin{position:absolute;left:72px;right:72px;top:900px;text-align:center}.fin h1{font-weight:900;line-height:1.14;letter-spacing:-.02em}.fin .u{font-size:50px;font-weight:700;color:#D9A57A;margin-top:46px}.fin .logo{margin-top:60px}
-.sh{position:absolute;inset:0;background:linear-gradient(#0A0A0Acc,#0A0A0A00 32%,#0A0A0A00 78%,#0A0A0Acc)}`,
-    body: `<canvas id="gl" width="1080" height="1920"></canvas><div class="sh"></div>${tag(0, endAt)}${[d.hook, ...d.scenes.map((s) => s.text)].map((x, i) => head(x, plan[i], i)).join('')}
-<div class="fin" ${at(endAt + 0.5, null, 'cut')}><h1 data-fit="124,76,420" data-read data-keep ${at(endAt + 0.5, null, 'cut')}>${words(d.end, endAt + 0.5)}</h1><div class="u" data-read data-keep ${at(endAt + 1.2, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>`,
-    extra: `${THREE_SRC}\nwindow.S3=${JSON.stringify(input).replace(/</g, '\\u003c')};\n${SCENE_SRC}`,
+.cap{position:absolute;top:226px;left:72px;right:72px;text-align:center;font-weight:900;line-height:1.08;letter-spacing:-.03em}.w,.m{display:inline-block}.l2{color:var(--l2)}
+.btag.lt{background:#F5F4F0;color:#0A0A0A}
+.fin{position:absolute;left:72px;right:72px;top:960px;text-align:center;color:#F5F4F0;--l2:#E0A063}.fin h1{font-weight:900;line-height:1.1;letter-spacing:-.03em}.fin .u{font-size:52px;font-weight:700;margin-top:44px}.fin .logo{margin-top:64px}`,
+    body: `<canvas id="gl" width="1080" height="1920"></canvas>
+${plan.slice(0, -1).map((s) => tag(s.a ? s.a + 0.2 : 0, s.b + 0.2).replace('class="btag"', `class="btag${inkTag(s) ? ' lt' : ''}"`)).join('')}
+${[d.hook, ...d.scenes.map((s) => s.text)].map((x, i) => head(x, plan[i], i)).join('')}
+<div class="fin" ${at(endAt + 0.45, null, 'cut')}><h1 data-fit="128,76,420" data-read data-keep ${at(endAt + 0.45, null, 'cut')}>${words(d.end, endAt + 0.45)}</h1><div class="u" data-read data-keep ${at(endAt + 1.1, null, 'up')}>${esc(d.cta)}</div>${logo()}</div>`,
+    extra: `${load('..', 'vendor', 'three.min.js')}\nwindow.S3=${JSON.stringify(input).replace(/</g, '\\u003c')};\n${load('motion3d.scene.js')}`,
   };
 };
